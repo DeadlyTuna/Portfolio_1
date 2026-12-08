@@ -8,9 +8,10 @@ import { markRevealed } from "./intro-state";
 type Phase = "film" | "reveal" | "done";
 
 const COUNT_MS = 900;
+const SEEN = "hb-intro-seen";
 
 /**
- * Opening sequence, on every load:
+ * Opening sequence, once per visit (sessionStorage), so clicking around doesn't replay it:
  * 1. a dot field fades up while a counter tunes to 100,
  * 2. drops ripple through it under the name,
  * 3. one last drop lands in the centre and its ripple carries the page in.
@@ -26,6 +27,9 @@ export function Preloader() {
 
   const finish = React.useCallback(() => {
     document.documentElement.style.overflow = "";
+    try {
+      sessionStorage.setItem(SEEN, "1");
+    } catch {}
     markRevealed();
     setPhase("done");
   }, []);
@@ -41,8 +45,12 @@ export function Preloader() {
   }, [fade, finish]);
 
   React.useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      // The motion preference can only be read in the browser, after hydration.
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem(SEEN) === "1";
+    } catch {}
+    if (seen || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // Both can only be read in the browser, after hydration.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       finish();
       return;

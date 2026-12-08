@@ -4,7 +4,7 @@ import * as React from "react";
 
 /**
  * A phosphor trail behind the pointer, like a scope beam, and a burst of
- * solder sparks on click. Teal over engineering, safelight red over photography.
+ * solder sparks on click. Mint over engineering, ember over photography.
  * Fine pointers only; off for reduced motion.
  */
 export function PhosphorTrail() {
@@ -44,10 +44,18 @@ export function PhosphorTrail() {
     window.addEventListener("pointerdown", onDown);
 
     let raf = 0;
+    let drewLast = false;
     const loop = () => {
       raf = requestAnimationFrame(loop);
       const now = performance.now();
       while (pts.length && now - pts[0].t > 320) pts.shift();
+      // Idle pointer: nothing to draw, and the canvas is already clear.
+      if (!pts.length && !sparks.length) {
+        if (drewLast) ctx.clearRect(0, 0, c.width, c.height);
+        drewLast = false;
+        return;
+      }
+      drewLast = true;
       ctx.clearRect(0, 0, c.width, c.height);
       const rgb = warm ? "255, 122, 77" : "95, 227, 161";
       ctx.lineCap = "round";

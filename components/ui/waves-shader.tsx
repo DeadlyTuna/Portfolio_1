@@ -316,7 +316,9 @@ export function WavesShader({ className }: { className?: string }) {
     const uScene = u("u_scene");
 
     const fit = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // The field is a soft blur, so one pixel per CSS pixel looks the same on retina
+      // screens at a quarter of the fragment work (the brief allowed up to 2).
+      const dpr = Math.min(window.devicePixelRatio || 1, 1);
       const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
       const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
       if (canvas.width !== w || canvas.height !== h) {

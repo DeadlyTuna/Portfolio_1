@@ -1,7 +1,7 @@
 "use client";
 
 import type React from "react";
-import { Suspense, useRef, useMemo, useEffect, useLayoutEffect, useSyncExternalStore } from "react";
+import { Suspense, useRef, useMemo, useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
@@ -431,6 +431,16 @@ export default function InfiniteGallery({
   },
 }: InfiniteGalleryProps) {
   const webglSupported = useSyncExternalStore(noopSubscribe, hasWebGL, () => true);
+  // Only render frames while the gallery is on screen; R3F otherwise draws every frame forever.
+  const wrap = useRef<HTMLDivElement>(null);
+  const [onScreen, setOnScreen] = useState(false);
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting), { rootMargin: "200px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   if (!webglSupported) {
     return (
@@ -441,8 +451,13 @@ export default function InfiniteGallery({
   }
 
   return (
-    <div className={className} style={style}>
-      <Canvas camera={{ position: [0, 0, 0], fov: 55 }} gl={{ antialias: true, alpha: true }} dpr={[1, 1.5]}>
+    <div ref={wrap} className={className} style={style}>
+      <Canvas
+        camera={{ position: [0, 0, 0], fov: 55 }}
+        gl={{ antialias: true, alpha: true }}
+        dpr={[1, 1.5]}
+        frameloop={onScreen ? "always" : "never"}
+      >
         <Suspense fallback={null}>
         <GalleryScene
           images={images}

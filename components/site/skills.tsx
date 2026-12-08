@@ -96,6 +96,15 @@ type Picked = (typeof ALL)[number];
 /** Technical skills laid out as a signal chain: sense, process, learn, serve, show. */
 export function Skills() {
   const [pick, setPick] = React.useState<Picked>(ALL.find((s) => s.name === "Next.js")!);
+  const readout = React.useRef<HTMLDivElement>(null);
+  // On narrow screens the readout sits below all five stages, so bring it to the reader after a tap.
+  const choose = (s: Picked) => {
+    setPick(s);
+    if (window.innerWidth >= 1024 || !readout.current) return;
+    const lenis = (window as unknown as { __lenis?: { scrollTo: (t: HTMLElement, o?: { offset?: number }) => void } }).__lenis;
+    if (lenis) lenis.scrollTo(readout.current, { offset: -120 });
+    else readout.current.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
   const shipped = ALL.filter((s) => s.projects.length).length;
 
   return (
@@ -153,7 +162,7 @@ export function Skills() {
                             key={s.name}
                             type="button"
                             aria-pressed={on}
-                            onClick={() => setPick(s)}
+                            onClick={() => choose(s)}
                             onPointerEnter={() => setPick(s)}
                             className={`rounded-full border px-2.5 py-1 font-mono text-[11px] transition-colors ${
                               on
@@ -177,6 +186,7 @@ export function Skills() {
         </div>
 
         <motion.div
+          ref={readout}
           key={pick.name}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}

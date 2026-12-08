@@ -52,7 +52,7 @@ export function ShipLog() {
         <SectionHead
           label={`Ship log · ${shipLog.length} repos`}
           title="One block per start"
-          aside="Every public repo, placed in the month it began. Hover a block to read it."
+          aside="Every public repo, placed in the month it began. Hover or tap a block to read it."
         />
 
         <div className="mt-12 grid gap-8 lg:grid-cols-[1fr_300px]">

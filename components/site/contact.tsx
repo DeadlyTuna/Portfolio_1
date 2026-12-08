@@ -129,7 +129,8 @@ export function Contact() {
           <div>© 2026 {site.name}</div>
           <div>India · IST {time}</div>
           <button type="button" onClick={openCommandMenu} className="text-left uppercase hover:text-[var(--signal)] md:text-center">
-            Press ⌘K / Ctrl K · try ↑↑↓↓←→←→BA
+            <span className="hidden md:inline">Press ⌘K / Ctrl K · try ↑↑↓↓←→←→BA</span>
+            <span className="md:hidden">Open the menu</span>
           </button>
           <button
             type="button"

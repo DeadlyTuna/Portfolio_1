@@ -15,10 +15,21 @@ const body = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-body" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono-face" });
 const serif = Fraunces({ subsets: ["latin"], variable: "--font-serif-face", style: ["italic", "normal"], axes: ["SOFT", "opsz"] });
 
+const description =
+  "ECE at VIT Vellore and Data Science at IIT Madras. I build simulated embedded systems, adaptive AI, client sites — and shoot photographs.";
+
 export const metadata: Metadata = {
   title: "Harshvardhan Bhusari — engineer, developer, photographer",
-  description:
-    "ECE at VIT Vellore and Data Science at IIT Madras. I build simulated embedded systems, adaptive AI, client sites — and shoot photographs.",
+  description,
+  authors: [{ name: "Harshvardhan Bhusari", url: "https://github.com/DeadlyTuna" }],
+  keywords: ["Harshvardhan Bhusari", "portfolio", "electronics engineer", "embedded systems", "Next.js", "photography", "VIT Vellore", "IIT Madras"],
+  openGraph: {
+    type: "website",
+    title: "Harshvardhan Bhusari",
+    description,
+    siteName: "Harshvardhan Bhusari",
+  },
+  twitter: { card: "summary_large_image", title: "Harshvardhan Bhusari", description },
 };
 
 export const viewport: Viewport = { themeColor: "#0e1210" };

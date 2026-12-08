@@ -73,7 +73,7 @@ export function Nav() {
                 />
               }
             >
-              <kbd className="font-mono">⌘K</kbd>
+              <kbd className="hidden font-mono sm:inline">⌘K</kbd>
               <span className="md:hidden">Menu</span>
             </TooltipTrigger>
             <TooltipContent>Jump anywhere — Ctrl K on Windows</TooltipContent>
