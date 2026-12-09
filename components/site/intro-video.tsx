@@ -15,11 +15,12 @@ const PROPS = {
   primary: "#6fe1e8",
   secondary: "#14424b",
   seed: 12,
-  spacing: 1,
+  spacing: 1.2, // ~30% fewer dots to draw each frame
   grain: true,
 };
 
 const FPS = 30;
+const MAX_PIXELS = 1280 * 720;
 const DURATION = 180;
 /** Half a second after the last drop lands and the name lifts: time to open the page. */
 export const REVEAL_FRAME = 128;
@@ -86,8 +87,16 @@ export default function IntroVideo({ playing, onReady, onReveal, onEnd }: Props)
       p?.removeEventListener("error", onError);
     };
   }, [playing]);
-  // Loaded with ssr: false, so the window is there on first render.
-  const [size] = React.useState(() => ({ w: Math.round(window.innerWidth), h: Math.round(window.innerHeight) }));
+  // Loaded with ssr: false, so the window is there on first render. Drawn at the window's aspect but
+  // at most ~1280×720 worth of pixels, then scaled up to fill. The clip draws on a CPU canvas (faster
+  // than the GPU for thousands of tiny dots), so its cost grows with pixels: at 2560×1300 a frame took
+  // ~48 ms against a 33 ms budget and the clip stalled; capped, with wider spacing, ~20 ms.
+  const [size] = React.useState(() => {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const k = Math.min(1, Math.sqrt(MAX_PIXELS / (w * h)));
+    return { w: Math.round(w * k), h: Math.round(h * k) };
+  });
 
   React.useEffect(() => {
     const p = ref.current;
