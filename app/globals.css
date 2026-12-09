@@ -204,29 +204,40 @@ html.chaos [data-chaos]:nth-child(2n) {
 
 /* Loader scan: a glint running along the baseline. Pure CSS, so it moves from the first paint,
    while the page's JavaScript is still starting up and nothing else can animate yet. */
-.intro-scan {
-  position: absolute;
-  inset-inline: 0;
-  top: 50%;
-  height: 2px;
-  margin-top: -1px;
-  overflow: hidden;
-  background: rgba(232, 241, 242, 0.1);
-}
-.intro-scan::after {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  left: 0;
-  width: 26%;
-  background: linear-gradient(90deg, transparent, rgba(111, 225, 232, 1), transparent);
-  box-shadow: 0 0 12px rgba(111, 225, 232, 0.6);
-  animation: intro-scan 1.6s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+/* Loader scene: waves slide, the boat drifts and bobs, the dots bounce. Transforms and opacity only. */
+.sea-wave {
+  animation: sea-wave 10s linear infinite;
   will-change: transform;
 }
-@keyframes intro-scan {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(460%); }
+@keyframes sea-wave {
+  to { transform: translateX(-50%); }
+}
+.boat-drift {
+  animation: boat-drift 6s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes boat-drift {
+  from { transform: translateX(-80%); }
+  to { transform: translateX(-20%); }
+}
+.boat-bob {
+  transform-origin: 50% 85%;
+  animation: boat-bob 2.6s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes boat-bob {
+  0%, 100% { transform: translateY(0) rotate(-5deg); }
+  50% { transform: translateY(8%) rotate(5deg); }
+}
+.loading-dots span {
+  display: inline-block;
+  animation: loading-dot 1.2s ease-in-out infinite;
+}
+.loading-dots span:nth-child(2) { animation-delay: 0.15s; }
+.loading-dots span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes loading-dot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.25; }
+  30% { transform: translateY(-0.18em); opacity: 1; }
 }
 /* Loader labels fade up with CSS, so they show from the first paint rather than after hydration. */
 .intro-rise {

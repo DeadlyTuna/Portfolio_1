@@ -7,9 +7,7 @@ import {
   motion,
   useMotionTemplate,
   useMotionValue,
-  useMotionValueEvent,
   useTransform,
-  type MotionValue,
 } from "framer-motion";
 import { markRevealed } from "./intro-state";
 
@@ -18,7 +16,8 @@ import IntroVideo, { type Point } from "./intro-video";
 type Phase = "load" | "film" | "reveal" | "done";
 
 const FEATHER = 80;
-const MIN_LOAD_MS = 1100;
+// Long enough to see the boat sail, even when everything is already cached.
+const MIN_LOAD_MS = 2600;
 
 /** What the counter waits on, in order, with its share of the 100. */
 const STEPS = [
@@ -30,7 +29,7 @@ type StepKey = (typeof STEPS)[number]["key"];
 
 /**
  * Opening sequence, on every page load:
- * 1. a loader counts real progress while a scope trace settles from noise to a flat line,
+ * 1. a loader counts real progress under a small emblem: a sailboat bobbing on the swell,
  * 2. the trace collapses to a point and the dot-field clip fades up and plays,
  * 3. the last drop lands, the name lifts, and a glowing circle opens the page from that spot
  *    while the clip racks out of focus and the page racks in.
@@ -44,8 +43,8 @@ export function Preloader() {
   const [clipShare, setClipShare] = React.useState(0);
   const lastProgressAt = React.useRef(0);
   const progress = useMotionValue(0);
-  const [count, setCount] = React.useState(0);
-  useMotionValueEvent(progress, "change", (v) => setCount(Math.round(v)));
+  // The percentage is written straight into the text from the motion value: no React render per frame.
+  const percent = useTransform(progress, (v) => `${Math.round(v)}%`);
 
   const hole = useMotionValue(-FEATHER);
   const edge = useTransform(hole, (h) => h + FEATHER);
@@ -149,8 +148,9 @@ export function Preloader() {
   const onReady = React.useCallback(() => step("clip"), [step]);
   const onProgress = React.useCallback((share: number) => {
     lastProgressAt.current = performance.now();
-    // Whole percents only, so a fast download doesn't re-render the loader per network chunk.
-    setClipShare((s) => (Math.round(share * 100) === Math.round(s * 100) ? s : share));
+    // In 10% steps, so the loader re-renders a handful of times during the download, not per chunk.
+    const stepped = Math.floor(share * 10) / 10;
+    setClipShare((s) => (s === stepped ? s : stepped));
   }, []);
 
   if (phase === "done") return null;
@@ -161,7 +161,11 @@ export function Preloader() {
     <>
       <motion.div
         className="intro-overlay fixed inset-0 z-[90] overflow-hidden bg-[#091216]"
-        style={{ WebkitMaskImage: mask, maskImage: mask, opacity: fade }}
+        // The mask and the blur only exist during the reveal: even at zero they make the browser
+        // repaint the whole screen through an extra pass on every frame of the loader.
+        style={
+          phase === "reveal" ? { WebkitMaskImage: mask, maskImage: mask, opacity: fade } : { opacity: fade }
+        }
         role="presentation"
       >
         <motion.div
@@ -169,7 +173,7 @@ export function Preloader() {
           initial={{ opacity: 0 }}
           animate={{ opacity: phase === "load" ? 0 : 1 }}
           transition={{ duration: 0.9, ease: "easeOut" }}
-          style={{ scale: filmScale, filter: filmBlur }}
+          style={phase === "reveal" ? { scale: filmScale, filter: filmBlur } : undefined}
         >
           <IntroVideo playing={phase !== "load"} onProgress={onProgress} onReady={onReady} onReveal={reveal} onEnd={reveal} />
         </motion.div>
@@ -177,9 +181,6 @@ export function Preloader() {
         <AnimatePresence>
           {phase === "load" && (
             <motion.div key="loader" className="absolute inset-0" exit={{ opacity: 0 }} transition={{ duration: 0.6, delay: 0.25 }}>
-              <div aria-hidden className="intro-scan" />
-              <Trace progress={progress} />
-
               <div
                 className="intro-rise absolute left-6 top-6 font-mono text-[11px] uppercase tracking-[0.3em] text-[var(--paper)]/70 sm:left-10 sm:top-8"
               >
@@ -187,26 +188,28 @@ export function Preloader() {
                 <div className="mt-1 hidden text-[var(--haze)]/70 sm:block">Engineer · Developer · Photographer</div>
               </div>
 
-              <motion.div exit={{ opacity: 0, y: 16 }} transition={{ duration: 0.4 }}>
-                <div className="absolute bottom-8 left-6 font-mono text-[11px] uppercase tracking-[0.3em] text-[var(--haze)] sm:bottom-10 sm:left-10">
-                  <span className="text-[var(--signal)]">›</span>{" "}
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.span
-                      key={pending?.key ?? "ready"}
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.2 }}
-                      className="inline-block"
-                    >
-                      {pending?.label ?? "Ready"}
-                    </motion.span>
-                  </AnimatePresence>
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-7 px-6 text-center sm:gap-9">
+                <SeaEmblem />
+                <div>
+                  <p
+                    role="status"
+                    className="font-display text-[clamp(2.2rem,7vw,5.75rem)] font-black uppercase leading-[0.9] tracking-tight text-[var(--paper)]"
+                  >
+                    Site loading,
+                    <br />
+                    please wait
+                    <span aria-hidden className="loading-dots">
+                      <span>.</span>
+                      <span>.</span>
+                      <span>.</span>
+                    </span>
+                  </p>
+                  <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.3em] text-[var(--haze)]">
+                    <span className="text-[var(--signal)]">›</span> {pending?.label ?? "Ready"} ·{" "}
+                    <motion.span className="tabular-nums text-[var(--paper)]">{percent}</motion.span>
+                  </p>
                 </div>
-                <div className="absolute bottom-5 right-6 font-display text-[22vw] font-black leading-[0.8] text-[var(--paper)] tabular-nums sm:bottom-6 sm:right-10 sm:text-[13vw]">
-                  {String(count).padStart(3, "0")}
-                </div>
-              </motion.div>
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
@@ -234,75 +237,79 @@ export function Preloader() {
   );
 }
 
+// One wave shape, two identical tiles wide, so sliding it left by half loops without a seam.
+function wavePath(amp: number, periods: number) {
+  const W = 1440;
+  const H = 60;
+  const mid = amp + 4;
+  let d = `M0 ${H} L0 ${mid}`;
+  for (let x = 0; x <= 2 * W; x += 24) d += ` L${x} ${(mid + amp * Math.sin((2 * Math.PI * periods * x) / W)).toFixed(1)}`;
+  return `${d} L${2 * W} ${H} Z`;
+}
+
+const WAVES = [
+  { top: "0%", d: wavePath(9, 1), color: "#0f3843", duration: "7s", reverse: true },
+  { top: "14%", d: wavePath(10, 2), color: "#134a55", duration: "4.5s", reverse: false },
+];
+
 /**
- * A scope trace across the middle of the screen: it sweeps left to right with the progress and
- * settles from noise to a flat line as loading completes, then shrinks to a point when the loader leaves.
+ * The loader's emblem: a small round window onto the sea, with a moon and a sailboat bobbing and
+ * drifting on the swell. Transforms only, so it runs on the compositor and stays smooth while the page
+ * loads underneath; memoised, so loader updates never re-render it. In the server HTML: shows on first paint.
  */
-function Trace({ progress }: { progress: MotionValue<number> }) {
-  const ref = React.useRef<HTMLCanvasElement>(null);
-
-  React.useEffect(() => {
-    const c = ref.current;
-    const ctx = c?.getContext("2d");
-    if (!c || !ctx) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const fit = () => {
-      c.width = Math.round(c.clientWidth * dpr);
-      c.height = Math.round(c.clientHeight * dpr);
-    };
-    fit();
-    window.addEventListener("resize", fit);
-    const t0 = performance.now();
-    let raf = 0;
-    const draw = (now: number) => {
-      raf = requestAnimationFrame(draw);
-      const t = (now - t0) / 1000;
-      const p = Math.min(1, progress.get() / 100);
-      const w = c.width;
-      const h = c.height;
-      const mid = h / 2;
-      const amp = (1 - p) ** 1.6 * h * 0.32;
-      const end = w * p;
-      ctx.clearRect(0, 0, w, h);
-      // Faint full-width baseline: the zero the trace is settling onto.
-      ctx.fillStyle = "rgba(232,241,242,0.08)";
-      ctx.fillRect(0, mid - 0.5 * dpr, w, dpr);
-      ctx.beginPath();
-      for (let x = 0; x <= end; x += 3 * dpr) {
-        const u = x / w;
-        const wave = 0.55 * Math.sin(u * 26 + t * 7) + 0.3 * Math.sin(u * 71 - t * 11) + 0.15 * Math.sin(u * 160 + t * 23);
-        const y = mid + amp * wave * Math.sin(Math.PI * Math.min(1, u * 1.4));
-        if (x === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = "rgba(111,225,232,0.95)";
-      ctx.lineWidth = 1.5 * dpr;
-      ctx.shadowColor = "rgba(111,225,232,0.8)";
-      ctx.shadowBlur = 12 * dpr;
-      ctx.stroke();
-      // Bright head where the sweep is.
-      if (p > 0 && p < 1) {
-        ctx.beginPath();
-        ctx.arc(end, mid, 2.5 * dpr, 0, Math.PI * 2);
-        ctx.fillStyle = "#e8f1f2";
-        ctx.fill();
-      }
-      ctx.shadowBlur = 0;
-    };
-    raf = requestAnimationFrame(draw);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("resize", fit);
-    };
-  }, [progress]);
-
+const SeaEmblem = React.memo(function SeaEmblem() {
   return (
-    <motion.canvas
-      ref={ref}
+    <div
       aria-hidden
-      className="absolute inset-x-0 top-1/2 h-48 w-full -translate-y-1/2"
-      exit={{ scaleX: 0, opacity: 0 }}
-      transition={{ duration: 0.55, ease: [0.7, 0, 0.3, 1] }}
-    />
+      className="relative isolate aspect-square w-[clamp(120px,15vw,168px)] overflow-hidden rounded-full border border-[rgba(111,225,232,0.35)] bg-[linear-gradient(180deg,#0b1c23_0%,#10303a_100%)] shadow-[0_0_50px_rgba(111,225,232,0.12)]"
+    >
+      <div className="absolute right-[20%] top-[16%] h-[13%] w-[13%] rounded-full bg-[#e8f1f2] shadow-[0_0_18px_4px_rgba(232,241,242,0.25)]" />
+      <div className="absolute inset-x-0 bottom-0 h-[40%]">
+        <div className="boat-drift absolute bottom-[78%] left-1/2 w-[46%]">
+          <div className="boat-bob">
+            <Boat />
+          </div>
+        </div>
+        {WAVES.map((w) => (
+          <Wave key={w.top} {...w} />
+        ))}
+      </div>
+    </div>
+  );
+});
+
+function Wave({ top, d, color, duration, reverse }: (typeof WAVES)[number]) {
+  return (
+    <div className="absolute inset-x-0 bottom-0" style={{ top }}>
+      <svg
+        className="sea-wave absolute left-0 top-0 h-[18px] w-[200%]"
+        viewBox="0 0 2880 60"
+        preserveAspectRatio="none"
+        style={{ animationDuration: duration, animationDirection: reverse ? "reverse" : "normal" }}
+      >
+        <path d={d} fill={color} />
+        <path d={d} fill="none" stroke="rgba(111,225,232,0.4)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
+      </svg>
+      <div className="absolute inset-x-0 bottom-0 top-[17px]" style={{ background: color }} />
+    </div>
+  );
+}
+function Boat() {
+  return (
+    <svg viewBox="0 0 200 170" className="block h-auto w-full">
+      {/* flag */}
+      <path d="M100 8 L124 15 L100 22 Z" fill="#f2c46b" />
+      {/* mast */}
+      <rect x="98" y="8" width="4" height="114" rx="1.5" fill="#e8f1f2" />
+      {/* mainsail and jib */}
+      <path d="M105 20 C128 52 150 84 168 114 L105 114 Z" fill="#e8f1f2" />
+      <path d="M95 30 C80 60 62 88 42 114 L95 114 Z" fill="#6fe1e8" fillOpacity="0.9" />
+      {/* hull */}
+      <path d="M8 122 L192 122 L166 160 Q164 164 158 164 L44 164 Q38 164 35 160 Z" fill="#f2c46b" />
+      <path d="M14 130 L186 130" stroke="#091216" strokeOpacity="0.35" strokeWidth="3" />
+      <circle cx="70" cy="145" r="5" fill="#091216" fillOpacity="0.45" />
+      <circle cx="100" cy="145" r="5" fill="#091216" fillOpacity="0.45" />
+      <circle cx="130" cy="145" r="5" fill="#091216" fillOpacity="0.45" />
+    </svg>
   );
 }
