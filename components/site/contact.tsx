@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { site } from "@/lib/data";
 import { GithubIcon } from "./icons";
 import { scrollToTarget } from "./smooth-scroll";
-import { useIST } from "./use-ist";
+import { ISTClock } from "./ist-clock";
 import { openCommandMenu } from "./command-menu";
 import { SmokeShader } from "@/components/ui/smoke-shader";
 
@@ -56,7 +56,6 @@ function Magnetic({ children, className, ...rest }: React.ComponentProps<"a">) {
 export function Contact() {
   const mx = useMotionValue(-9999);
   const my = useMotionValue(-9999);
-  const time = useIST();
 
   return (
     <section
@@ -127,7 +126,7 @@ export function Contact() {
 
         <footer className="mt-28 grid gap-6 border-t border-[var(--line)] pt-6 font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--haze)] md:grid-cols-4">
           <div>© 2026 {site.name}</div>
-          <div>India · IST {time}</div>
+          <div>India · IST <ISTClock /></div>
           <button type="button" onClick={openCommandMenu} className="text-left uppercase hover:text-[var(--signal)] md:text-center">
             <span className="hidden md:inline">Press ⌘K / Ctrl K · try ↑↑↓↓←→←→BA</span>
             <span className="md:hidden">Open the menu</span>

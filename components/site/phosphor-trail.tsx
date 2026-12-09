@@ -17,7 +17,7 @@ export function PhosphorTrail() {
     if (!c) return;
     const ctx = c.getContext("2d")!;
     const fit = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = 1; // a soft glowing line: 1x looks the same and needs a quarter of the memory of 2x
       c.width = window.innerWidth * dpr;
       c.height = window.innerHeight * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -29,9 +29,15 @@ export function PhosphorTrail() {
     const sparks: { x: number; y: number; vx: number; vy: number; life: number }[] = [];
     let warm = false;
 
+    let raf = 0;
+    // The loop only runs while there's something to draw; pointer activity wakes it.
+    const wake = () => {
+      if (!raf) raf = requestAnimationFrame(loop);
+    };
     const onMove = (e: PointerEvent) => {
       pts.push({ x: e.clientX, y: e.clientY, t: performance.now() });
       warm = !!(e.target as HTMLElement)?.closest?.("[data-cursor='exposure']");
+      wake();
     };
     const onDown = (e: PointerEvent) => {
       for (let i = 0; i < 16; i++) {
@@ -39,23 +45,21 @@ export function PhosphorTrail() {
         const v = 2 + Math.random() * 5;
         sparks.push({ x: e.clientX, y: e.clientY, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1.5, life: 1 });
       }
+      wake();
     };
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerdown", onDown);
 
-    let raf = 0;
-    let drewLast = false;
     const loop = () => {
-      raf = requestAnimationFrame(loop);
       const now = performance.now();
       while (pts.length && now - pts[0].t > 320) pts.shift();
-      // Idle pointer: nothing to draw, and the canvas is already clear.
+      // Idle pointer: clear once and stop the loop until the pointer moves again.
       if (!pts.length && !sparks.length) {
-        if (drewLast) ctx.clearRect(0, 0, c.width, c.height);
-        drewLast = false;
+        ctx.clearRect(0, 0, c.width, c.height);
+        raf = 0;
         return;
       }
-      drewLast = true;
+      raf = requestAnimationFrame(loop);
       ctx.clearRect(0, 0, c.width, c.height);
       const rgb = warm ? "242, 196, 107" : "111, 225, 232";
       ctx.lineCap = "round";
@@ -87,7 +91,6 @@ export function PhosphorTrail() {
         ctx.stroke();
       }
     };
-    raf = requestAnimationFrame(loop);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", fit);

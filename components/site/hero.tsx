@@ -7,7 +7,7 @@ import { FluidParticlesBackground } from "@/components/ui/fluid-particles-backgr
 import { projects } from "@/lib/data";
 import { ScrambleWord } from "./scramble";
 import { scrollToTarget } from "./smooth-scroll";
-import { useIST } from "./use-ist";
+import { ISTClock } from "./ist-clock";
 import { useRevealed } from "./intro-state";
 
 const doing = [
@@ -23,16 +23,9 @@ export function Hero() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], ["0%", "35%"]);
   const fade = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
-  const time = useIST();
   // Remount the copy when the intro uncovers it, so its entrance plays in view.
   const revealed = useRevealed();
   const still = useReducedMotion();
-  const [i, setI] = React.useState(0);
-
-  React.useEffect(() => {
-    const id = setInterval(() => setI((n) => (n + 1) % doing.length), 2600);
-    return () => clearInterval(id);
-  }, []);
 
   const live = projects.filter((p) => p.live).length;
 
@@ -68,7 +61,7 @@ export function Hero() {
             <motion.div initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.7 }} className="text-right">
               <div>
                 <span className="mr-2 inline-block size-1.5 animate-pulse rounded-full bg-[var(--signal)] align-middle" />
-                On the bench · IST {time}
+                On the bench · IST <ISTClock />
               </div>
               <div>{live} sites live · {projects.length} projects below</div>
             </motion.div>
@@ -99,15 +92,7 @@ export function Hero() {
               <div className="w-full font-mono text-xs uppercase tracking-[0.2em] text-[var(--haze)] sm:w-auto">
                 <span className="text-[var(--signal)]">&gt; currently </span>
                 <span className="relative mt-1 block h-[1.2em] w-full overflow-hidden align-bottom sm:mt-0 sm:inline-block sm:w-[42ch]">
-                  <motion.span
-                    key={i}
-                    initial={{ y: "100%", opacity: 0 }}
-                    animate={{ y: "0%", opacity: 1 }}
-                    transition={{ type: "spring", stiffness: 260, damping: 24 }}
-                    className="absolute left-0 top-0 whitespace-nowrap normal-case tracking-normal text-[var(--paper)]"
-                  >
-                    {doing[i]}
-                  </motion.span>
+                  <Doing />
                 </span>
               </div>
               <button
@@ -125,5 +110,25 @@ export function Hero() {
         </motion.div>
       </motion.div>
     </section>
+  );
+}
+
+/** The rotating "currently" line, on its own so its ticks don't re-render the whole hero. */
+function Doing() {
+  const [i, setI] = React.useState(0);
+  React.useEffect(() => {
+    const id = setInterval(() => setI((n) => (n + 1) % doing.length), 2600);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <motion.span
+      key={i}
+      initial={{ y: "100%", opacity: 0 }}
+      animate={{ y: "0%", opacity: 1 }}
+      transition={{ type: "spring", stiffness: 260, damping: 24 }}
+      className="absolute left-0 top-0 whitespace-nowrap normal-case tracking-normal text-[var(--paper)]"
+    >
+      {doing[i]}
+    </motion.span>
   );
 }

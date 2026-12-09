@@ -29,7 +29,7 @@ function Letter({ ch, delay, className }: { ch: string; delay: number; className
   return (
     <motion.span
       aria-hidden
-      className={cn("inline-block will-change-transform", className)}
+      className={cn("inline-block", className)}
       initial={{ y: "110%", rotate: 8 }}
       animate={{ y: "0%", rotate: 0 }}
       transition={{ delay, type: "spring", stiffness: 140, damping: 18 }}

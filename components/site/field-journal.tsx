@@ -68,7 +68,7 @@ const spreads: JournalSpread[] = [
 
 export function FieldJournal() {
   return (
-    <section id="journal" className="theme-dark relative bg-[#081116] px-4 py-28 sm:px-8 lg:px-12" data-cursor="exposure">
+    <section id="journal" data-covers-bg className="theme-dark relative bg-[#081116] px-4 py-28 sm:px-8 lg:px-12" data-cursor="exposure">
       <div className="mx-auto max-w-7xl">
         <SectionHead
           tone="safelight"

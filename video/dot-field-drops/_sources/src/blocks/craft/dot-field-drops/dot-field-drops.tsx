@@ -2,7 +2,11 @@
 import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AbsoluteFill, cancelRender, continueRender, delayRender, useCurrentFrame, useVideoConfig } from "remotion";
 import type { z } from "zod";
-import { band, brandFontStack, easeInOut, easeOut, fitFontSize, luminance, springSnap, useLayout, withAlpha } from "../../../kit/index";
+// Portfolio change: import from the exact kit files, not kit/index, whose re-export of kit/fonts
+// downloads three unused font families (8 weights) on import.
+import { band, easeInOut, easeOut, luminance, springSnap, withAlpha } from "../../../kit/anim";
+import { brandFontStack } from "../../../kit/brand-fonts";
+import { fitFontSize, useLayout } from "../../../kit/hooks";
 import { waitForBrandFonts } from "../../../kit/brand-fonts";
 import { rng } from "../_lib/noise";
 import type { schema } from "./dot-field-drops.schema";

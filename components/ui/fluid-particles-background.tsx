@@ -139,7 +139,8 @@ export const FluidParticlesBackground = ({
     if (!ctx) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    // Soft, low-alpha specks: one canvas pixel per CSS pixel looks the same and is a fraction of the memory.
+    const dpr = 1;
     let w = 0;
     let h = 0;
 
@@ -163,6 +164,10 @@ export const FluidParticlesBackground = ({
       life: Math.random() * 100,
       maxLife: 100 + Math.random() * 50,
     }));
+
+    const BUCKETS = 8;
+    const maxOpacity = Math.min(1, 0.15 * intensity);
+    const paths: Path2D[] = new Array(BUCKETS);
 
     const pointer = { x: -9999, y: -9999, active: false };
     const onMove = (e: PointerEvent) => {
@@ -197,6 +202,9 @@ export const FluidParticlesBackground = ({
       }
 
       const t = Date.now() * 0.0001;
+      // Draw in a handful of opacity buckets, one fill each, instead of one fill (and one new colour
+      // string) per particle: ~2,400 draw calls a frame become 8, and nothing is allocated per particle.
+      if (!chaos) for (let b = 0; b < BUCKETS; b++) paths[b] = new Path2D();
       for (const particle of particles) {
         particle.life += 1;
         if (particle.life > particle.maxLife) {
@@ -232,12 +240,23 @@ export const FluidParticlesBackground = ({
         if (particle.y < 0) particle.y = h;
         if (particle.y > h) particle.y = 0;
 
-        ctx.fillStyle = chaos
-          ? `hsla(${(particle.x / w) * 360 + t * 4000}, 90%, 65%, ${opacity * 2.4})`
-          : `rgba(${rgb}, ${opacity})`;
-        ctx.beginPath();
-        ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
-        ctx.fill();
+        if (chaos) {
+          ctx.fillStyle = `hsla(${(particle.x / w) * 360 + t * 4000}, 90%, 65%, ${opacity * 2.4})`;
+          ctx.beginPath();
+          ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+          ctx.fill();
+          continue;
+        }
+        if (opacity <= 0.004) continue;
+        // A square of the same area as the dot: identical at 1-4 px, far cheaper than an arc.
+        const s = particle.size * 1.77;
+        paths[Math.min(BUCKETS - 1, Math.floor((opacity / maxOpacity) * BUCKETS))]!.rect(particle.x - s / 2, particle.y - s / 2, s, s);
+      }
+      if (!chaos) {
+        for (let b = 0; b < BUCKETS; b++) {
+          ctx.fillStyle = `rgba(${rgb}, ${(((b + 0.5) / BUCKETS) * maxOpacity).toFixed(3)})`;
+          ctx.fill(paths[b]!);
+        }
       }
     };
     const animate = () => {

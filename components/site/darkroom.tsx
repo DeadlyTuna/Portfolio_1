@@ -34,14 +34,24 @@ export function Darkroom() {
     return () => io.disconnect();
   }, [near]);
 
+  // Step the caption only while the darkroom is on screen.
+  const [onScreen, setOnScreen] = React.useState(false);
   React.useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  React.useEffect(() => {
+    if (!onScreen) return;
     const id = setInterval(() => setFrame((f) => (f + 1) % photos.length), 2400);
     return () => clearInterval(id);
-  }, []);
+  }, [onScreen]);
   const p = photos[frame % photos.length];
 
   return (
-    <section id="darkroom" ref={ref} className="theme-dark relative h-[180vh] bg-[#081116]" data-cursor="exposure">
+    <section id="darkroom" ref={ref} data-covers-bg className="theme-dark relative h-[180vh] bg-[#081116]" data-cursor="exposure">
       <div className="sticky top-0 h-screen overflow-hidden">
         {/* Safelight */}
         <motion.div
@@ -50,7 +60,7 @@ export function Darkroom() {
         />
         {revealed && near && (
           <InfiniteGallery
-            images={photos.map((ph) => ({ src: ph.mid, alt: ph.caption }))}
+            images={photos.map((ph) => ({ src: textureSrc(ph), alt: ph.caption }))}
             speed={1.1}
             visibleCount={12}
             scrollDriven
@@ -94,4 +104,13 @@ export function Darkroom() {
       </div>
     </section>
   );
+}
+
+/**
+ * The gallery's frames fade out before they get close, so 640 px textures look the same on most
+ * screens at under half the GPU memory of the 1024 px ones (12 textures: ~20 MB instead of ~50 MB).
+ * Only rendered in the browser, after the intro, so `window` is there.
+ */
+function textureSrc(ph: (typeof all)[number]) {
+  return window.innerWidth * (window.devicePixelRatio || 1) > 1600 ? ph.mid : ph.thumb;
 }

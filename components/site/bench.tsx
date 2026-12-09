@@ -201,7 +201,7 @@ export function Bench() {
     const ctx = c.getContext("2d")!;
     const fx = f.getContext("2d")!;
     const fit = (cv: HTMLCanvasElement, cx: CanvasRenderingContext2D) => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       cv.width = cv.clientWidth * dpr;
       cv.height = cv.clientHeight * dpr;
       cx.setTransform(dpr, 0, 0, dpr, 0, 0);

@@ -312,7 +312,7 @@ export function SmokeShader({ className }: { className?: string }) {
     const uScene = u("u_scene");
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1); // a soft smoke field: 1x looks the same
       const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
       const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
       if (canvas.width !== w || canvas.height !== h) {

@@ -28,8 +28,8 @@ export function ChaosProvider({ children }: { children: React.ReactNode }) {
     let seq: string[] = [];
     let typed = "";
     const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement;
-      if (t.closest("input, textarea, [contenteditable]")) return;
+      const t = e.target;
+      if (t instanceof Element && t.closest("input, textarea, [contenteditable]")) return;
       seq = [...seq, e.key].slice(-KONAMI.length);
       if (seq.join() === KONAMI.join()) {
         seq = [];

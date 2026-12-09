@@ -310,16 +310,17 @@ export function WavesShader({ className }: { className?: string }) {
     gl.uniform3fv(u("u_colors"), colors);
     gl.uniform4f(u("u_shape"), 1.32, 0.49, 0.84, 0.01);
     gl.uniform4f(u("u_surface"), 1.73, 1.08, 0.07, 2.0);
-    gl.uniform4f(u("u_finish"), 0.0, 0.0, 0.04, 0.35); // hue 0°
+    // Hue 0°. Grain off: drawn at half resolution it would turn blotchy, and the page's CSS grain covers it.
+    gl.uniform4f(u("u_finish"), 0.0, 0.0, 0.04, 0.0);
     gl.uniform4f(u("u_transform"), 4984.0, 3.37, 0.4, 1.0);
     gl.uniform4f(u("u_space"), -0.13, 0.05, 0, 0);
     gl.uniform4f(u("u_cursor"), 0, 3.0, 0.54, 0.56); // cursor off
     const uScene = u("u_scene");
 
     const fit = () => {
-      // The field is a soft blur, so one pixel per CSS pixel looks the same on retina
-      // screens at a quarter of the fragment work (the brief allowed up to 2).
-      const dpr = Math.min(window.devicePixelRatio || 1, 1);
+      // The field is a soft blur, so half a pixel per CSS pixel (stretched by the browser) looks the
+      // same at a quarter of the fragment work and memory of full resolution.
+      const dpr = 0.5;
       const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
       const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
       if (canvas.width !== w || canvas.height !== h) {
@@ -340,10 +341,19 @@ export function WavesShader({ className }: { className?: string }) {
     };
     // The field drifts slowly, so 30 frames a second looks the same at half the GPU work.
     let last = 0;
+    // Sections with a solid background ([data-covers-bg]) hide the field completely while they fill
+    // the screen; skip drawing then. Two rect reads per frame, after layout, cost next to nothing.
+    const covers = Array.from(document.querySelectorAll<HTMLElement>("[data-covers-bg]"));
+    const hidden = () =>
+      covers.some((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top <= 0 && r.bottom >= window.innerHeight;
+      });
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
       if (now - last < 31) return;
       last = now;
+      if (hidden()) return;
       draw();
     };
     const play = () => {

@@ -5,7 +5,7 @@ import { motion, useScroll, useSpring } from "framer-motion";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { scrollToTarget } from "./smooth-scroll";
 import { openCommandMenu } from "./command-menu";
-import { useIST } from "./use-ist";
+import { ISTClock } from "./ist-clock";
 
 const links = [
   { id: "work", label: "Work" },
@@ -18,7 +18,6 @@ const links = [
 export function Nav() {
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 40 });
-  const time = useIST();
   const [solid, setSolid] = React.useState(false);
 
   React.useEffect(() => {
@@ -49,7 +48,7 @@ export function Nav() {
         >
           <span className="grid size-8 place-items-center rounded-full border border-[var(--signal)] text-[13px] text-[var(--signal)]">HB</span>
           <span className="hidden font-mono text-[11px] font-normal tracking-widest text-[var(--haze)] sm:inline">
-            IST {time}
+            IST <ISTClock />
           </span>
         </button>
         <div className="flex items-center gap-1">

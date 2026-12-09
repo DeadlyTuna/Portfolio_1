@@ -454,8 +454,8 @@ export default function InfiniteGallery({
     <div ref={wrap} className={className} style={style}>
       <Canvas
         camera={{ position: [0, 0, 0], fov: 55 }}
-        gl={{ antialias: true, alpha: true }}
-        dpr={[1, 1.5]}
+        gl={{ antialias: false, alpha: true, powerPreference: "high-performance" }}
+        dpr={[1, 1.25]}
         frameloop={onScreen ? "always" : "never"}
       >
         <Suspense fallback={null}>
