@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { photos as all, site } from "@/lib/data";
+import { useRevealed } from "./intro-state";
 
 // The darkroom flies the strongest frames; every photo is in the ring further down.
 const photos = all.filter((p) => p.featured);
@@ -21,6 +22,17 @@ export function Darkroom() {
   const titleY = useTransform(scrollYProgress, [0.2, 0.8], ["30%", "-30%"]);
   const glow = useTransform(scrollYProgress, [0.15, 0.4, 0.8, 1], [0, 1, 1, 0]);
   const [frame, setFrame] = React.useState(0);
+  // The 3D gallery pulls in three.js and a dozen full-size photos. Hold it until the intro is over and
+  // the reader is within a couple of screens of it, so none of that competes with the opening.
+  const revealed = useRevealed();
+  const [near, setNear] = React.useState(false);
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el || near) return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "200% 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [near]);
 
   React.useEffect(() => {
     const id = setInterval(() => setFrame((f) => (f + 1) % photos.length), 2400);
@@ -36,13 +48,15 @@ export function Darkroom() {
           style={{ opacity: glow }}
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_60%_at_50%_100%,rgba(242,196,107,0.16),transparent_70%)]"
         />
-        <InfiniteGallery
-          images={photos.map((ph) => ({ src: ph.mid, alt: ph.caption }))}
-          speed={1.1}
-          visibleCount={12}
-          scrollDriven
-          className="absolute inset-0 h-full w-full"
-        />
+        {revealed && near && (
+          <InfiniteGallery
+            images={photos.map((ph) => ({ src: ph.mid, alt: ph.caption }))}
+            speed={1.1}
+            visibleCount={12}
+            scrollDriven
+            className="absolute inset-0 h-full w-full"
+          />
+        )}
 
         <motion.div style={{ y: titleY }} className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-4 text-center [text-shadow:0_2px_30px_rgba(0,0,0,0.65)]">
           <div className="font-mono text-[11px] uppercase tracking-[0.4em] text-[var(--safelight)]">Off the bench</div>

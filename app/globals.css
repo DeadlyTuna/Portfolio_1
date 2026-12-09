@@ -201,3 +201,32 @@ html.chaos [data-chaos]:nth-child(2n) {
 #journal .jsc-floor {
   background: #081116;
 }
+
+/* Loader scan: a glint running along the baseline. Pure CSS, so it moves from the first paint,
+   while the page's JavaScript is still starting up and nothing else can animate yet. */
+.intro-scan {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 1px;
+  overflow: hidden;
+  background: rgba(232, 241, 242, 0.08);
+}
+.intro-scan::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 22%;
+  background: linear-gradient(90deg, transparent, rgba(111, 225, 232, 0.9), transparent);
+  box-shadow: 0 0 12px rgba(111, 225, 232, 0.6);
+  animation: intro-scan 1.6s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+  will-change: transform;
+}
+@keyframes intro-scan {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(460%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro-scan::after { animation: none; }
+}

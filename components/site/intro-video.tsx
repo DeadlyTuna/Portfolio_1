@@ -55,8 +55,36 @@ export default function IntroVideo({ playing, onReady, onReveal, onEnd }: Props)
     };
   }, []);
 
+  // Play when the loader hands over. A watchdog ends the clip early only if it really stalls
+  // (no new frame for 4 s, or the player errors), never just because it's running slowly.
+  const lastFrameAt = React.useRef(0);
+  const finished = React.useRef(false);
   React.useEffect(() => {
-    if (playing) ref.current?.play();
+    if (!playing) return;
+    const p = ref.current;
+    p?.play();
+    lastFrameAt.current = performance.now();
+    const onError = () => {
+      finished.current = true;
+      cb.current.onEnd();
+    };
+    p?.addEventListener("error", onError);
+    const id = window.setInterval(() => {
+      if (finished.current) return;
+      if (document.hidden) {
+        lastFrameAt.current = performance.now();
+        return;
+      }
+      if (p && !p.isPlaying()) p.play();
+      if (performance.now() - lastFrameAt.current > 4000) {
+        finished.current = true;
+        cb.current.onEnd();
+      }
+    }, 1000);
+    return () => {
+      window.clearInterval(id);
+      p?.removeEventListener("error", onError);
+    };
   }, [playing]);
   // Loaded with ssr: false, so the window is there on first render.
   const [size] = React.useState(() => ({ w: Math.round(window.innerWidth), h: Math.round(window.innerHeight) }));
@@ -66,12 +94,16 @@ export default function IntroVideo({ playing, onReady, onReveal, onEnd }: Props)
     if (!p) return;
     let revealed = false;
     const onFrame = (e: { detail: { frame: number } }) => {
+      lastFrameAt.current = performance.now();
       if (!revealed && e.detail.frame >= REVEAL_FRAME) {
         revealed = true;
         cb.current.onReveal();
       }
     };
-    const ended = () => cb.current.onEnd();
+    const ended = () => {
+      finished.current = true;
+      cb.current.onEnd();
+    };
     p.addEventListener("frameupdate", onFrame);
     p.addEventListener("ended", ended);
     return () => {

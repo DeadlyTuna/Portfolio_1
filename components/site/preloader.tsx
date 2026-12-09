@@ -120,15 +120,20 @@ export function Preloader() {
     const settle = window.setTimeout(() => step("settle"), MIN_LOAD_MS);
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && skip();
     window.addEventListener("keydown", onKey);
-    // If the clip can't load or play, don't hold the page hostage.
-    const failsafe = window.setTimeout(reveal, 15000);
     return () => {
       live = false;
       window.clearTimeout(settle);
-      window.clearTimeout(failsafe);
       window.removeEventListener("keydown", onKey);
     };
-  }, [finish, skip, reveal, step]);
+  }, [finish, skip, step]);
+
+  // If the clip still hasn't loaded after 10 s (slow connection, blocked fonts), go straight to the page.
+  // Once it plays there's no time limit: the clip's own watchdog handles a real stall.
+  React.useEffect(() => {
+    if (phase !== "load") return;
+    const id = window.setTimeout(skip, 10000);
+    return () => window.clearTimeout(id);
+  }, [phase, skip]);
 
   // The counter eases toward the share of steps finished; at 100 the loader hands over to the clip.
   React.useEffect(() => {
@@ -166,6 +171,7 @@ export function Preloader() {
         <AnimatePresence>
           {phase === "load" && (
             <motion.div key="loader" className="absolute inset-0" exit={{ opacity: 0 }} transition={{ duration: 0.6, delay: 0.25 }}>
+              <div aria-hidden className="intro-scan" />
               <Trace progress={progress} />
 
               <motion.div
