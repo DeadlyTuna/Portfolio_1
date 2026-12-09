@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import dynamic from "next/dynamic";
 import {
   AnimatePresence,
   animate,
@@ -14,8 +13,7 @@ import {
 } from "framer-motion";
 import { markRevealed } from "./intro-state";
 
-// Remotion and the clip's fonts are only needed for the intro, so they load in their own chunk.
-const IntroVideo = dynamic(() => import("./intro-video"), { ssr: false });
+import IntroVideo, { type Point } from "./intro-video";
 
 type Phase = "load" | "film" | "reveal" | "done";
 
@@ -24,9 +22,9 @@ const MIN_LOAD_MS = 1100;
 
 /** What the counter waits on, in order, with its share of the 100. */
 const STEPS = [
-  { key: "type", label: "Loading type", weight: 30 },
-  { key: "clip", label: "Loading the intro", weight: 40 },
-  { key: "settle", label: "Calibrating", weight: 30 },
+  { key: "type", label: "Loading type", weight: 15 },
+  { key: "clip", label: "Loading the intro", weight: 70 },
+  { key: "settle", label: "Calibrating", weight: 15 },
 ] as const;
 type StepKey = (typeof STEPS)[number]["key"];
 
@@ -42,6 +40,9 @@ type StepKey = (typeof STEPS)[number]["key"];
 export function Preloader() {
   const [phase, setPhase] = React.useState<Phase>("load");
   const [done, setDone] = React.useState<Set<StepKey>>(() => new Set());
+  // Share of the intro downloaded so far (0-1): the clip step fills the counter as it arrives.
+  const [clipShare, setClipShare] = React.useState(0);
+  const lastProgressAt = React.useRef(0);
   const progress = useMotionValue(0);
   const [count, setCount] = React.useState(0);
   useMotionValueEvent(progress, "change", (v) => setCount(Math.round(v)));
@@ -50,14 +51,16 @@ export function Preloader() {
   const edge = useTransform(hole, (h) => h + FEATHER);
   const ring = useTransform(hole, (h) => Math.max(0, 2 * (h + FEATHER / 2)));
   const ringOpacity = useTransform(hole, [-FEATHER, 40, 900], [0, 1, 0]);
+  const cx = useMotionValue(50);
   const cy = useMotionValue(50);
+  const ringLeft = useMotionTemplate`${cx}%`;
   const ringTop = useMotionTemplate`${cy}%`;
   const fade = useMotionValue(1);
   const focus = useMotionValue(0); // 0 sharp → 1 racked out
   const filmScale = useTransform(focus, [0, 1], [1, 1.12]);
   const filmBlurPx = useTransform(focus, [0, 1], [0, 12]);
   const filmBlur = useMotionTemplate`blur(${filmBlurPx}px)`;
-  const mask = useMotionTemplate`radial-gradient(circle at 50% ${cy}%, transparent ${hole}px, #000 ${edge}px)`;
+  const mask = useMotionTemplate`radial-gradient(circle at ${cx}% ${cy}%, transparent ${hole}px, #000 ${edge}px)`;
 
   const opening = React.useRef(false);
 
@@ -72,23 +75,24 @@ export function Preloader() {
     setPhase("done");
   }, []);
 
-  // Open the page from where the last drop landed (just under the headline), wide enough to clear
-  // every corner. Called on the reveal frame, at the clip's end and by the failsafe: whichever comes
+  // Open the page from where the last drop landed (the video reports it on screen), wide enough to clear
+  // every corner. Called at the reveal moment, and if the video ends, stalls or fails: whichever comes
   // first wins, and a reveal already under way is never cut short.
-  const reveal = React.useCallback(() => {
+  const reveal = React.useCallback((from?: Point) => {
     if (opening.current) return;
     opening.current = true;
     const w = window.innerWidth;
     const h = window.innerHeight;
-    const unit = Math.min(w, h) / 100;
-    const y = Math.min(h * 0.8, h * (h > w ? 0.37 : 0.39) + unit * 14);
+    const x = from?.x ?? w / 2;
+    const y = from?.y ?? h / 2;
+    cx.set((x / w) * 100);
     cy.set((y / h) * 100);
-    const far = Math.hypot(w / 2, Math.max(y, h - y)) + FEATHER;
+    const far = Math.hypot(Math.max(x, w - x), Math.max(y, h - y)) + FEATHER;
     markRevealed();
     setPhase("reveal");
     void animate(focus, 1, { duration: 1.5, ease: [0.4, 0, 0.6, 1] });
     void animate(hole, far, { duration: 1.5, ease: [0.55, 0, 0.2, 1] }).then(finish);
-  }, [cy, hole, focus, finish]);
+  }, [cx, cy, hole, focus, finish]);
 
   const skip = React.useCallback(() => {
     opening.current = true;
@@ -119,25 +123,35 @@ export function Preloader() {
     };
   }, [finish, skip, step]);
 
-  // If the clip still hasn't loaded after 10 s (slow connection, blocked fonts), go straight to the page.
-  // Once it plays there's no time limit: the clip's own watchdog handles a real stall.
+  // A slow connection may take a while, and that's fine while bytes keep arriving. If the download
+  // makes no progress for 10 s, go straight to the page. Once it plays, the clip's own watchdog takes over.
   React.useEffect(() => {
     if (phase !== "load") return;
-    const id = window.setTimeout(skip, 10000);
-    return () => window.clearTimeout(id);
+    lastProgressAt.current = performance.now();
+    const id = window.setInterval(() => {
+      if (!document.hidden && performance.now() - lastProgressAt.current > 10000) skip();
+    }, 1000);
+    return () => window.clearInterval(id);
   }, [phase, skip]);
 
   // The counter eases toward the share of steps finished; at 100 the loader hands over to the clip.
   React.useEffect(() => {
     if (phase !== "load") return;
-    const target = STEPS.reduce((n, s) => n + (done.has(s.key) ? s.weight : 0), 0);
+    const target = Math.round(
+      STEPS.reduce((n, s) => n + (done.has(s.key) ? s.weight : s.key === "clip" ? s.weight * clipShare : 0), 0),
+    );
     const all = target === 100;
     const a = animate(progress, Math.max(target, 8), { duration: all ? 0.5 : 0.8, ease: [0.3, 0, 0.2, 1] });
     if (all) void a.then(() => setPhase((p) => (p === "load" ? "film" : p)));
     return () => a.stop();
-  }, [done, phase, progress]);
+  }, [done, clipShare, phase, progress]);
 
   const onReady = React.useCallback(() => step("clip"), [step]);
+  const onProgress = React.useCallback((share: number) => {
+    lastProgressAt.current = performance.now();
+    // Whole percents only, so a fast download doesn't re-render the loader per network chunk.
+    setClipShare((s) => (Math.round(share * 100) === Math.round(s * 100) ? s : share));
+  }, []);
 
   if (phase === "done") return null;
 
@@ -157,7 +171,7 @@ export function Preloader() {
           transition={{ duration: 0.9, ease: "easeOut" }}
           style={{ scale: filmScale, filter: filmBlur }}
         >
-          <IntroVideo playing={phase !== "load"} onReady={onReady} onReveal={reveal} onEnd={reveal} />
+          <IntroVideo playing={phase !== "load"} onProgress={onProgress} onReady={onReady} onReveal={reveal} onEnd={reveal} />
         </motion.div>
 
         <AnimatePresence>
@@ -212,8 +226,8 @@ export function Preloader() {
       {phase === "reveal" && (
         <motion.div
           aria-hidden
-          className="pointer-events-none fixed left-1/2 z-[91] rounded-full border border-[rgba(111,225,232,0.6)] shadow-[0_0_40px_rgba(111,225,232,0.35),inset_0_0_40px_rgba(111,225,232,0.2)]"
-          style={{ top: ringTop, width: ring, height: ring, x: "-50%", y: "-50%", opacity: ringOpacity }}
+          className="pointer-events-none fixed z-[91] rounded-full border border-[rgba(111,225,232,0.6)] shadow-[0_0_40px_rgba(111,225,232,0.35),inset_0_0_40px_rgba(111,225,232,0.2)]"
+          style={{ left: ringLeft, top: ringTop, width: ring, height: ring, x: "-50%", y: "-50%", opacity: ringOpacity }}
         />
       )}
     </>
