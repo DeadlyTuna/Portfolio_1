@@ -385,12 +385,6 @@ export const education = [
     note: "Signals, circuits, embedded systems — the half of me that solders.",
   },
   {
-    when: "2025 —",
-    title: "BS, Data Science & Applications",
-    where: "IIT Madras (online)",
-    note: "Running in parallel. Statistics, ML, and a lot of notebooks.",
-  },
-  {
     when: "2025",
     title: "Class 12",
     where: "Allen",

@@ -16,13 +16,13 @@ const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono-face" }
 const serif = Fraunces({ subsets: ["latin"], variable: "--font-serif-face", style: ["italic", "normal"], axes: ["SOFT", "opsz"] });
 
 const description =
-  "ECE at VIT Vellore and Data Science at IIT Madras. I build simulated embedded systems, adaptive AI, client sites — and shoot photographs.";
+  "Electronics and communication at VIT Vellore. I build simulated embedded systems, adaptive AI, client sites — and shoot photographs.";
 
 export const metadata: Metadata = {
   title: "Harshvardhan Bhusari — engineer, developer, photographer",
   description,
   authors: [{ name: "Harshvardhan Bhusari", url: "https://github.com/DeadlyTuna" }],
-  keywords: ["Harshvardhan Bhusari", "portfolio", "electronics engineer", "embedded systems", "Next.js", "photography", "VIT Vellore", "IIT Madras"],
+  keywords: ["Harshvardhan Bhusari", "portfolio", "electronics engineer", "embedded systems", "Next.js", "photography", "VIT Vellore"],
   openGraph: {
     type: "website",
     title: "Harshvardhan Bhusari",
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: "Harshvardhan Bhusari", description },
 };
 
-export const viewport: Viewport = { themeColor: "#0e1210" };
+export const viewport: Viewport = { themeColor: "#091216" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -40,7 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full">
         <WavesShader className="pointer-events-none fixed inset-0 -z-10 h-screen w-screen" />
         {/* Tint over the shader so light text stays readable on its brightest bands. */}
-        <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 bg-[linear-gradient(180deg,rgba(9,14,11,0.7),rgba(9,14,11,0.5))]" />
+        <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 bg-[linear-gradient(180deg,rgba(6,14,18,0.7),rgba(6,14,18,0.5))]" />
         <ChaosProvider>
           <TooltipProvider>
             <SmoothScroll />

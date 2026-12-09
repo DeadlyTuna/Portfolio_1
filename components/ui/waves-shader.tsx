@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { whenRevealed } from "@/components/site/intro-state";
 
 /**
  * "Waves" flow shader, made with the 21st.dev Shader Builder.
@@ -253,12 +254,12 @@ void main() {
 }
 `;
 
-// "Forest": #0A120E, #1E4A37, #5E9E78, #DCEBD6
+// "Arctic Teal": #061015, #0e3640, #2b8590, #cfeef0
 const COLORS = [
-  [0.039, 0.071, 0.055],
-  [0.118, 0.29, 0.216],
-  [0.369, 0.62, 0.471],
-  [0.863, 0.922, 0.839],
+  [0.024, 0.063, 0.082],
+  [0.055, 0.212, 0.251],
+  [0.169, 0.522, 0.565],
+  [0.812, 0.933, 0.941],
 ];
 
 function compile(gl: WebGLRenderingContext, type: number, src: string) {
@@ -337,9 +338,13 @@ export function WavesShader({ className }: { className?: string }) {
       gl.uniform4f(uScene, canvas.width, canvas.height, sec * -0.67, 4.0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
-    const loop = () => {
-      draw();
+    // The field drifts slowly, so 30 frames a second looks the same at half the GPU work.
+    let last = 0;
+    const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
+      if (now - last < 31) return;
+      last = now;
+      draw();
     };
     const play = () => {
       cancelAnimationFrame(raf);
@@ -349,12 +354,21 @@ export function WavesShader({ className }: { className?: string }) {
     const onVis = () => (document.hidden ? cancelAnimationFrame(raf) : play());
     const onResize = () => reduced && draw();
 
-    play();
-    document.addEventListener("visibilitychange", onVis);
+    // Draw one still frame now, and only start animating once the intro has uncovered the page,
+    // so the intro video has the GPU and main thread to itself.
+    draw();
+    let started = false;
+    const stopWaiting = whenRevealed(() => {
+      started = true;
+      play();
+    });
+    const onVisible = () => started && onVis();
+    document.addEventListener("visibilitychange", onVisible);
     window.addEventListener("resize", onResize);
     return () => {
+      stopWaiting();
       cancelAnimationFrame(raf);
-      document.removeEventListener("visibilitychange", onVis);
+      document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("resize", onResize);
       gl.deleteProgram(prog);
       gl.deleteShader(vs);

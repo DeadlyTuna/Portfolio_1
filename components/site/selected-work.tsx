@@ -51,13 +51,13 @@ export function BrowserShot({ project, className = "" }: { project: Project; cla
     >
       <motion.div
         style={{ rotateX: srx, rotateY: sry, transformStyle: "preserve-3d" }}
-        className="relative overflow-hidden rounded-xl border border-[var(--line)] bg-[#151a17] shadow-[0_50px_100px_-40px_rgba(0,0,0,0.45)]"
+        className="relative overflow-hidden rounded-xl border border-[var(--line)] bg-[#0f1b21] shadow-[0_50px_100px_-40px_rgba(0,0,0,0.45)]"
         data-chaos
       >
-        <div className="flex items-center gap-2 border-b border-[var(--line)] bg-[#1e2520] px-3 py-2">
-          <span className="size-2.5 rounded-full bg-[#ff7a4d]" />
-          <span className="size-2.5 rounded-full bg-[#4a544d]" />
-          <span className="size-2.5 rounded-full bg-[#5fe3a1]" />
+        <div className="flex items-center gap-2 border-b border-[var(--line)] bg-[#15252c] px-3 py-2">
+          <span className="size-2.5 rounded-full bg-[#f2c46b]" />
+          <span className="size-2.5 rounded-full bg-[#3a5059]" />
+          <span className="size-2.5 rounded-full bg-[#6fe1e8]" />
           <span className="ml-3 truncate rounded-md bg-black/30 px-3 py-1 font-mono text-[10px] text-white/50">
             {project.live?.replace("https://", "")}
           </span>

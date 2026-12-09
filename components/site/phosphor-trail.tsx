@@ -4,7 +4,7 @@ import * as React from "react";
 
 /**
  * A phosphor trail behind the pointer, like a scope beam, and a burst of
- * solder sparks on click. Mint over engineering, ember over photography.
+ * solder sparks on click. Cyan over engineering, sand over photography.
  * Fine pointers only; off for reduced motion.
  */
 export function PhosphorTrail() {
@@ -57,7 +57,7 @@ export function PhosphorTrail() {
       }
       drewLast = true;
       ctx.clearRect(0, 0, c.width, c.height);
-      const rgb = warm ? "255, 122, 77" : "95, 227, 161";
+      const rgb = warm ? "242, 196, 107" : "111, 225, 232";
       ctx.lineCap = "round";
       for (let i = 1; i < pts.length; i++) {
         const age = (now - pts[i].t) / 320;
@@ -79,7 +79,7 @@ export function PhosphorTrail() {
           sparks.splice(i, 1);
           continue;
         }
-        ctx.strokeStyle = `rgba(${s.life > 0.6 ? "255,244,230" : rgb},${s.life})`;
+        ctx.strokeStyle = `rgba(${s.life > 0.6 ? "236,250,250" : rgb},${s.life})`;
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(s.x, s.y);

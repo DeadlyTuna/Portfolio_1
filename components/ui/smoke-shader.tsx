@@ -253,13 +253,12 @@ attribute vec2 a_pos;
 void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }
 `;
 
-// Colours low → high, from the site palette: #0d0e0c, #0e5e40, #3fd69a, #eeede6.
-// (Originally #031C26, #1B6CA8, #5AD2F4, #EAF9FF; recoloured when the site left blue.)
+// Colours low to high, "Arctic Teal": #081116, #0e4752, #4fd2dc, #e8f1f2
 const COLORS = [
-  [0.051, 0.055, 0.047],
-  [0.055, 0.369, 0.251],
-  [0.247, 0.839, 0.604],
-  [0.933, 0.929, 0.902],
+  [0.031, 0.067, 0.086],
+  [0.055, 0.278, 0.322],
+  [0.310, 0.824, 0.863],
+  [0.910, 0.945, 0.949],
 ];
 
 /**

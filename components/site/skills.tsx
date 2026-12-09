@@ -36,7 +36,6 @@ const STAGES: Stage[] = [
       { name: "Bayesian models", match: ["Naive Bayes", "Markov"] },
       { name: "SymPy", match: ["SymPy"] },
       { name: "Data viz", match: ["Data viz"] },
-      { name: "Statistics", course: "BS Data Science, IIT Madras" },
     ],
   },
   {
@@ -149,8 +148,8 @@ export function Skills() {
                     <span className="font-display text-2xl font-black uppercase tracking-tight">{st.name}</span>
                   </div>
                   <div
-                    className={`flex flex-1 flex-col rounded-lg border p-4 backdrop-blur-sm transition-colors ${
-                      active ? "border-[var(--signal)]/50 bg-[var(--ink-2)]/90" : "border-[var(--line)] bg-[var(--ink-2)]/70"
+                    className={`flex flex-1 flex-col rounded-lg border p-4 transition-colors ${
+                      active ? "border-[var(--signal)]/50 bg-[var(--ink-2)]/90" : "border-[var(--line)] bg-[var(--ink-2)]/85"
                     }`}
                   >
                     <p className="text-sm text-[var(--paper)]/70">{st.blurb}</p>
@@ -190,7 +189,7 @@ export function Skills() {
           key={pick.name}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mt-6 grid gap-6 rounded-lg border border-[var(--line)] bg-[var(--ink-2)]/85 p-5 backdrop-blur-sm md:grid-cols-[260px_1fr]"
+          className="mt-6 grid gap-6 rounded-lg border border-[var(--line)] bg-[var(--ink-2)]/92 p-5 md:grid-cols-[260px_1fr]"
         >
           <div>
             <div className="font-mono text-[10px] uppercase tracking-[0.25em] text-[var(--signal)]">

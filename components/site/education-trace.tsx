@@ -23,7 +23,7 @@ export function EducationTrace() {
   return (
     <section id="trace" className="relative px-4 py-28 sm:px-8 lg:px-12" data-cursor="signal">
       <div className="mx-auto max-w-6xl">
-        <SectionHead label="Education · newest first" title="Signal path" aside="Two degrees at once, and the schools that got me there." />
+        <SectionHead label="Education · newest first" title="Signal path" aside="Where I study now, and the schools that got me there." />
 
         <div ref={ref} className="relative mt-16 grid grid-cols-[44px_1fr] gap-x-6 md:grid-cols-[1fr_96px_1fr]">
           <svg

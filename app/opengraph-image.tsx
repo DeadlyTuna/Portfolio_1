@@ -9,7 +9,7 @@ export const contentType = "image/png";
 // Big Shoulders Black (SIL Open Font License), the site's display face, read at build time.
 const fontData = readFile(join(process.cwd(), "assets/fonts/BigShoulders-Black.ttf"));
 
-/** The card shown when the site link is shared: the name over the Forest background. */
+/** The card shown when the site link is shared: the name over the Arctic Teal background. */
 export default async function Image() {
   const font = await fontData;
   const display = "Big Shoulders";
@@ -23,12 +23,12 @@ export default async function Image() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "64px 72px",
-          color: "#f1ede5",
+          color: "#e8f1f2",
           background:
-            "radial-gradient(90% 120% at 15% 0%, #2c6b4f 0%, rgba(30,74,55,0.6) 35%, transparent 70%), radial-gradient(70% 90% at 100% 100%, #1e4a37 0%, transparent 70%), #0e1210",
+            "radial-gradient(90% 120% at 15% 0%, #1d6470 0%, rgba(20,66,75,0.6) 35%, transparent 70%), radial-gradient(70% 90% at 100% 100%, #14424b 0%, transparent 70%), #091216",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 24, letterSpacing: 6, color: "#5fe3a1" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 24, letterSpacing: 6, color: "#6fe1e8" }}>
           <div
             style={{
               display: "flex",
@@ -37,7 +37,7 @@ export default async function Image() {
               width: 64,
               height: 64,
               borderRadius: 32,
-              border: "2px solid #5fe3a1",
+              border: "2px solid #6fe1e8",
               fontSize: 26,
               letterSpacing: 0,
               fontWeight: 700,
@@ -50,15 +50,15 @@ export default async function Image() {
 
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontFamily: display, fontSize: 168, fontWeight: 900, lineHeight: 0.86 }}>HARSHVARDHAN</div>
-          <div style={{ fontFamily: display, fontSize: 168, fontWeight: 900, lineHeight: 0.86, color: "#5fe3a1" }}>BHUSARI</div>
-          <div style={{ marginTop: 28, fontSize: 34, color: "rgba(241,237,229,0.8)" }}>
+          <div style={{ fontFamily: display, fontSize: 168, fontWeight: 900, lineHeight: 0.86, color: "#6fe1e8" }}>BHUSARI</div>
+          <div style={{ marginTop: 28, fontSize: 34, color: "rgba(232,241,242,0.8)" }}>
             Electronics engineer who writes software, and a photographer.
           </div>
         </div>
 
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 22, letterSpacing: 3, color: "#9da497" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 22, letterSpacing: 3, color: "#93a7ac" }}>
           <span>B.TECH ECE · VIT VELLORE</span>
-          <span>BS DATA SCIENCE · IIT MADRAS</span>
+          <span>DEVELOPER · PHOTOGRAPHER</span>
         </div>
       </div>
     ),

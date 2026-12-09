@@ -114,13 +114,13 @@ function Knob({
         <svg viewBox="0 0 100 100" className="absolute inset-0 overflow-visible" aria-hidden>
           <defs>
             <radialGradient id={`${id}-body`} cx="0.38" cy="0.3" r="0.8">
-              <stop offset="0" stopColor="#3a3b36" />
-              <stop offset="0.55" stopColor="#1f201d" />
-              <stop offset="1" stopColor="#121311" />
+              <stop offset="0" stopColor="#2b3d45" />
+              <stop offset="0.55" stopColor="#16242b" />
+              <stop offset="1" stopColor="#0d171c" />
             </radialGradient>
             <linearGradient id={`${id}-cap`} x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" stopColor="#2a2b27" />
-              <stop offset="1" stopColor="#1f201d" />
+              <stop offset="0" stopColor="#1e3039" />
+              <stop offset="1" stopColor="#16242b" />
             </linearGradient>
           </defs>
 
@@ -133,7 +133,7 @@ function Knob({
               <path
                 key={k}
                 d={`M ${pt(a, major ? 44 : 45.5)} L ${pt(a, 49)}`}
-                stroke={lit ? "var(--signal)" : "rgba(238,237,230,0.18)"}
+                stroke={lit ? "var(--signal)" : "rgba(232,241,242,0.18)"}
                 strokeWidth={major ? 1.6 : 1.1}
                 strokeLinecap="round"
               />
@@ -141,7 +141,7 @@ function Knob({
           })}
 
           {/* value arc */}
-          <path d={arc(START, START + SWEEP, 40)} fill="none" stroke="rgba(238,237,230,0.07)" strokeWidth="3" strokeLinecap="round" />
+          <path d={arc(START, START + SWEEP, 40)} fill="none" stroke="rgba(232,241,242,0.07)" strokeWidth="3" strokeLinecap="round" />
           {value > 0.004 && (
             <path
               d={arc(START, angle, 40)}
@@ -155,12 +155,12 @@ function Knob({
 
           {/* body, with a knurled grip that turns with the knob */}
           <circle cx="50" cy="52" r="33" fill="#000" opacity="0.5" />
-          <circle cx="50" cy="50" r="33" fill={`url(#${id}-body)`} stroke="rgba(238,237,230,0.12)" strokeWidth="0.8" />
+          <circle cx="50" cy="50" r="33" fill={`url(#${id}-body)`} stroke="rgba(232,241,242,0.12)" strokeWidth="0.8" />
           <g transform={`rotate(${angle.toFixed(2)} 50 50)`}>
             {Array.from({ length: 36 }, (_, k) => (
               <path key={k} d={`M ${pt(k * 10, 30)} L ${pt(k * 10, 33)}`} stroke="rgba(0,0,0,0.45)" strokeWidth="1.2" />
             ))}
-            <circle cx="50" cy="50" r="22" fill={`url(#${id}-cap)`} stroke="rgba(238,237,230,0.1)" strokeWidth="0.8" />
+            <circle cx="50" cy="50" r="22" fill={`url(#${id}-cap)`} stroke="rgba(232,241,242,0.1)" strokeWidth="0.8" />
             <path d={`M 50 31 L 50 41`} stroke="var(--signal)" strokeWidth="3" strokeLinecap="round" style={{ filter: "drop-shadow(0 0 3px var(--signal))" }} />
           </g>
           <circle cx="50" cy="50" r="22" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="0.6" className="transition-opacity group-hover:opacity-0" />
@@ -233,11 +233,11 @@ export function Bench() {
       phase += dt * (1.2 + freq * 2);
 
       // Phosphor persistence: fade the last frame instead of clearing it.
-      ctx.fillStyle = "rgba(10,11,9, 0.22)";
+      ctx.fillStyle = "rgba(7,14,18, 0.22)";
       ctx.fillRect(0, 0, W, H);
       ctx.lineWidth = 2;
-      ctx.strokeStyle = "#3fd69a";
-      ctx.shadowColor = "#3fd69a";
+      ctx.strokeStyle = "#4fd2dc";
+      ctx.shadowColor = "#4fd2dc";
       ctx.shadowBlur = 12;
       ctx.beginPath();
       if (xy) {
@@ -272,7 +272,7 @@ export function Bench() {
         const bw = FW / N;
         for (let n = 1; n <= N; n++) {
           const h = Math.min(1, harmonic(wave, n) * amp) * (FH - 4);
-          fx.fillStyle = n === 1 ? "#3fd69a" : "rgba(63,214,154,0.55)";
+          fx.fillStyle = n === 1 ? "#4fd2dc" : "rgba(79,210,220,0.55)";
           fx.fillRect((n - 1) * bw + 2, FH - h, bw - 4, h);
         }
       }
@@ -354,10 +354,10 @@ export function Bench() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}
           transition={{ type: "spring", stiffness: 80, damping: 18 }}
-          className="theme-dark mt-12 grid gap-4 rounded-xl border border-[var(--line)] bg-[linear-gradient(160deg,#1f201d,#151613)] p-4 shadow-[0_60px_120px_-60px_rgba(0,0,0,0.9)] sm:p-6 lg:grid-cols-[1fr_320px]"
+          className="theme-dark mt-12 grid gap-4 rounded-xl border border-[var(--line)] bg-[linear-gradient(160deg,#16242b,#0f1a20)] p-4 shadow-[0_60px_120px_-60px_rgba(0,0,0,0.9)] sm:p-6 lg:grid-cols-[1fr_320px]"
         >
           {/* Screen */}
-          <div className="relative overflow-hidden rounded-2xl border border-black/60 bg-[#0a0b09] shadow-[inset_0_0_60px_rgba(63,214,154,0.08)]">
+          <div className="relative overflow-hidden rounded-2xl border border-black/60 bg-[#070d10] shadow-[inset_0_0_60px_rgba(79,210,220,0.08)]">
             <div className="scope-grid pointer-events-none absolute inset-0 opacity-70 [background-size:10%_12.5%]" />
             <div className="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-[var(--signal)]/25" />
             <div className="pointer-events-none absolute inset-y-0 left-1/2 w-px bg-[var(--signal)]/25" />

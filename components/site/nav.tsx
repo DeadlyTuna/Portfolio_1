@@ -36,8 +36,8 @@ export function Nav() {
         style={{ scaleX: progress }}
       />
       <nav
-        className={`mx-auto mt-3 flex w-[min(1200px,calc(100%-24px))] items-center justify-between rounded-full border px-4 py-2 transition-all duration-500 ${
-          solid ? "border-[var(--line)] bg-[var(--ink)]/70 backdrop-blur-xl" : "border-transparent"
+        className={`mx-auto mt-3 flex w-[min(1200px,calc(100%-24px))] items-center justify-between rounded-full border px-4 py-2 transition-colors duration-500 ${
+          solid ? "border-[var(--line)] bg-[var(--ink)]/80 backdrop-blur-md" : "border-transparent"
         }`}
         aria-label="Main"
       >

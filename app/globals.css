@@ -5,30 +5,30 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
-  Palette: green-black base with mint and ember accents, over the Waves shader in its "Forest" colours (layout.tsx).
-  signal (phosphor mint) = engineering, safelight (ember) = photography.
+  Palette "Arctic Teal": slate-teal base, ice-cyan and sand accents, over the Waves shader (layout.tsx).
+  signal (ice cyan) = engineering, safelight (sand) = photography.
   --ink is the page and --paper the text; .theme-dark is a deeper darkroom shade.
 */
 :root {
-  --ink: #0e1210;
-  --ink-2: #161c18;
-  --ink-3: #232b25;
-  --paper: #f1ede5;
-  --haze: #9da497;
-  --signal: #5fe3a1;
-  --safelight: #ff7a4d;
-  --line: rgba(241, 237, 229, 0.11);
+  --ink: #091216;
+  --ink-2: #0f1d24;
+  --ink-3: #182b34;
+  --paper: #e8f1f2;
+  --haze: #93a7ac;
+  --signal: #6fe1e8;
+  --safelight: #f2c46b;
+  --line: rgba(232, 241, 242, 0.11);
 }
 
 .theme-dark {
-  --ink: #0a0c0b;
-  --ink-2: #131714;
-  --ink-3: #1f2621;
-  --paper: #f1ede5;
-  --haze: #9da497;
-  --signal: #5fe3a1;
-  --safelight: #ff7a4d;
-  --line: rgba(241, 237, 229, 0.11);
+  --ink: #070e12;
+  --ink-2: #0d181e;
+  --ink-3: #15252d;
+  --paper: #e8f1f2;
+  --haze: #93a7ac;
+  --signal: #6fe1e8;
+  --safelight: #f2c46b;
+  --line: rgba(232, 241, 242, 0.11);
   color: var(--paper);
   color-scheme: dark;
 }
@@ -146,9 +146,10 @@ html.lenis body {
 .grain {
   pointer-events: none;
   position: fixed;
-  inset: -50%;
+  inset: -10%;
   z-index: 60;
   opacity: 0.06;
+  will-change: transform;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   animation: grain 0.6s steps(4) infinite;
 }
@@ -195,8 +196,8 @@ html.chaos [data-chaos]:nth-child(2n) {
 
 /* The field journal sits in the darkroom: warm its built-in slate backdrop. */
 #journal .jsc-root {
-  background: radial-gradient(120% 80% at 50% 35%, #2a2b27 0%, #1b1c19 55%, #0d0e0c 100%);
+  background: radial-gradient(120% 80% at 50% 35%, #1e3039 0%, #132026 55%, #081116 100%);
 }
 #journal .jsc-floor {
-  background: #0d0e0c;
+  background: #081116;
 }

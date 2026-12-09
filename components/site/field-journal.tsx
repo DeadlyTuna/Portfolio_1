@@ -56,7 +56,7 @@ const spreads: JournalSpread[] = [
   },
   {
     label: "Last page",
-    paper: "#eeede6",
+    paper: "#e8f1f2",
     prints: [
       { src: frame("behind-the-lens").thumb, x: 6, y: 10, w: 26, rotate: -4, caption: "behind the lens" },
       { src: frame("window-seat").thumb, x: 37, y: 30, w: 16, rotate: 4, caption: "window seat" },
@@ -68,7 +68,7 @@ const spreads: JournalSpread[] = [
 
 export function FieldJournal() {
   return (
-    <section id="journal" className="theme-dark relative bg-[#0d0e0c] px-4 py-28 sm:px-8 lg:px-12" data-cursor="exposure">
+    <section id="journal" className="theme-dark relative bg-[#081116] px-4 py-28 sm:px-8 lg:px-12" data-cursor="exposure">
       <div className="mx-auto max-w-7xl">
         <SectionHead
           tone="safelight"

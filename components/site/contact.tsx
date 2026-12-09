@@ -20,7 +20,7 @@ function Lean({ ch, mx, my }: { ch: string; mx: MotionValue<number>; my: MotionV
     return Math.hypot((x as number) - (r.left + r.width / 2), (y as number) - (r.top + r.height / 2));
   });
   const scaleY = useSpring(useTransform(dist, [0, 260], [1.25, 1], { clamp: true }), { stiffness: 300, damping: 20 });
-  const color = useTransform(dist, [0, 220], ["#3fd69a", "#eeede6"]);
+  const color = useTransform(dist, [0, 220], ["#4fd2dc", "#e8f1f2"]);
   return (
     <motion.span ref={ref} style={{ scaleY, color }} className="inline-block origin-bottom" data-chaos>
       {ch === " " ? " " : ch}
@@ -71,7 +71,7 @@ export function Contact() {
       {/* Smoke rises behind the sign-off; faded in from the section above, darkened for legibility */}
       <div aria-hidden className="pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent,#000_30%)]">
         <SmokeShader className="opacity-70" />
-        <div className="absolute inset-0 bg-[radial-gradient(80%_70%_at_30%_40%,rgba(13,14,12,0.75),rgba(13,14,12,0.25))]" />
+        <div className="absolute inset-0 bg-[radial-gradient(80%_70%_at_30%_40%,rgba(9,18,22,0.75),rgba(9,18,22,0.25))]" />
       </div>
       <div className="scope-grid pointer-events-none absolute inset-0 opacity-20 [mask-image:linear-gradient(to_bottom,transparent,#000_40%)]" />
       <div className="relative mx-auto max-w-7xl">

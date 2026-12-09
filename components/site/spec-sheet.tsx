@@ -59,8 +59,8 @@ export function SpecSheet() {
           title={<>General-purpose<br />engineer</>}
           aside={
             <>
-              I study electronics at VIT Vellore and data science at IIT Madras, at the same time. Most of what I build sits
-              where those meet: hardware simulated in the browser, models wired to real signals, and websites for people who
+              I study electronics at VIT Vellore and write software alongside it. Most of what I build sits where the two
+              meet: hardware simulated in the browser, models wired to real signals, and websites for people who
               need one by Friday.
             </>
           }
@@ -81,7 +81,7 @@ export function SpecSheet() {
 
           {/* Pin readout + characteristics */}
           <div className="flex flex-col gap-6">
-            <div className="rounded-xl border border-[var(--line)] bg-[var(--ink-2)]/80 p-5 backdrop-blur">
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--ink-2)]/90 p-5">
               <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.25em] text-[var(--haze)]">
                 <span>Pin {active.n}</span>
                 <span className="rounded border border-[var(--signal)]/40 px-1.5 py-0.5 text-[var(--signal)]">{active.type}</span>
@@ -103,7 +103,6 @@ export function SpecSheet() {
                   ["Sites live right now", live, ""],
                   ["Client projects", client, ""],
                   ["Projects with a model inside", ai, ""],
-                  ["Degrees in parallel", 2, ""],
                 ].map(([k, v]) => (
                   <tr key={k as string} className="border-b border-[var(--line)]">
                     <td className="py-2.5 text-[var(--paper)]/70">{k}</td>

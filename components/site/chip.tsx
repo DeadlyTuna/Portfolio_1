@@ -33,7 +33,7 @@ export function Chip({ left, right, active, onSelect }: { left: Pin[]; right: Pi
     const padX = side === "l" ? bodyEdge + 14 : bodyEdge - 14;
     const dieX = side === "l" ? DIE.x : DIE.x + DIE.w;
     const dieY = DIE.y + 10 + i * ((DIE.h - 20) / 7);
-    const color = on ? "var(--signal)" : "rgba(241,237,229,0.35)";
+    const color = on ? "var(--signal)" : "rgba(232,241,242,0.35)";
 
     return (
       <g
@@ -58,13 +58,13 @@ export function Chip({ left, right, active, onSelect }: { left: Pin[]; right: Pi
           stroke="transparent"
         />
         {/* trace on the board */}
-        <line x1={traceStart} y1={y} x2={traceEnd} y2={y} stroke={on ? "var(--signal)" : "rgba(241,237,229,0.14)"} strokeWidth={on ? 2 : 1.5} />
+        <line x1={traceStart} y1={y} x2={traceEnd} y2={y} stroke={on ? "var(--signal)" : "rgba(232,241,242,0.14)"} strokeWidth={on ? 2 : 1.5} />
         <circle cx={traceStart} cy={y} r={3.5} fill={on ? "var(--signal)" : "var(--ink)"} stroke={color} strokeWidth={1.5} />
         {on && (
           <motion.circle
             r={3}
             cy={y}
-            fill="#0e1210"
+            fill="#091216"
             initial={{ cx: traceStart }}
             animate={{ cx: [traceStart, padX, padX] }}
             transition={{ duration: 1.2, times: [0, 0.8, 1], repeat: Infinity, ease: "easeIn" }}
@@ -77,7 +77,7 @@ export function Chip({ left, right, active, onSelect }: { left: Pin[]; right: Pi
         <path
           d={`M ${padX} ${y} C ${(padX + dieX) / 2} ${y}, ${(padX + dieX) / 2} ${dieY}, ${dieX} ${dieY}`}
           fill="none"
-          stroke={on ? "var(--signal)" : "rgba(95,227,161,0.2)"}
+          stroke={on ? "var(--signal)" : "rgba(111,225,232,0.2)"}
           strokeWidth={on ? 1.4 : 0.8}
         />
         <text
@@ -86,7 +86,7 @@ export function Chip({ left, right, active, onSelect }: { left: Pin[]; right: Pi
           textAnchor={side === "l" ? "start" : "end"}
           className="font-mono"
           fontSize={10}
-          fill={on ? "var(--signal)" : "rgba(157,164,151,0.9)"}
+          fill={on ? "var(--signal)" : "rgba(147,167,172,0.9)"}
         >
           {pin.n}
         </text>
@@ -97,7 +97,7 @@ export function Chip({ left, right, active, onSelect }: { left: Pin[]; right: Pi
           className="font-mono uppercase"
           fontSize={13}
           letterSpacing={1}
-          fill={on ? "var(--signal)" : "rgba(241,237,229,0.6)"}
+          fill={on ? "var(--signal)" : "rgba(232,241,242,0.6)"}
         >
           {pin.name}
         </text>
@@ -109,16 +109,16 @@ export function Chip({ left, right, active, onSelect }: { left: Pin[]; right: Pi
     <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full max-w-[640px]" role="group" aria-label="HB-01 pinout">
       <defs>
         <linearGradient id="tin" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#ece9e2" />
-          <stop offset="0.5" stopColor="#a9a69e" />
-          <stop offset="1" stopColor="#605e58" />
+          <stop offset="0" stopColor="#e8f1f2" />
+          <stop offset="0.5" stopColor="#9fb3b8" />
+          <stop offset="1" stopColor="#4f646b" />
         </linearGradient>
         <linearGradient id="epoxy" x1="0" x2="1" y1="0" y2="1">
-          <stop offset="0" stopColor="#2e3631" />
-          <stop offset="1" stopColor="#121614" />
+          <stop offset="0" stopColor="#23363e" />
+          <stop offset="1" stopColor="#0d181d" />
         </linearGradient>
         <pattern id="die" width="6" height="6" patternUnits="userSpaceOnUse">
-          <path d="M0 3h6M3 0v6" stroke="rgba(63,214,154,0.14)" strokeWidth="0.6" />
+          <path d="M0 3h6M3 0v6" stroke="rgba(79,210,220,0.14)" strokeWidth="0.6" />
         </pattern>
       </defs>
 
@@ -134,20 +134,20 @@ export function Chip({ left, right, active, onSelect }: { left: Pin[]; right: Pi
 
       {/* package body, drawn over the leg roots */}
       <g pointerEvents="none">
-        <rect x={BODY.x} y={BODY.y} width={BODY.w} height={BODY.h} rx={8} fill="url(#epoxy)" stroke="rgba(241,237,229,0.16)" />
+        <rect x={BODY.x} y={BODY.y} width={BODY.w} height={BODY.h} rx={8} fill="url(#epoxy)" stroke="rgba(232,241,242,0.16)" />
         <rect x={BODY.x + 3} y={BODY.y + 3} width={BODY.w - 6} height={BODY.h - 6} rx={6} fill="none" stroke="rgba(255,255,255,0.05)" />
-        <path d={`M ${BODY.x + BODY.w / 2 - 14} ${BODY.y} a 14 14 0 0 0 28 0`} fill="var(--ink)" stroke="rgba(241,237,229,0.14)" />
-        <circle cx={BODY.x + 22} cy={BODY.y + 22} r={5} fill="rgba(238,237,230,0.14)" />
+        <path d={`M ${BODY.x + BODY.w / 2 - 14} ${BODY.y} a 14 14 0 0 0 28 0`} fill="var(--ink)" stroke="rgba(232,241,242,0.14)" />
+        <circle cx={BODY.x + 22} cy={BODY.y + 22} r={5} fill="rgba(232,241,242,0.14)" />
         {/* die window */}
-        <rect x={DIE.x} y={DIE.y} width={DIE.w} height={DIE.h} rx={3} fill="#121311" stroke="rgba(63,214,154,0.4)" />
+        <rect x={DIE.x} y={DIE.y} width={DIE.w} height={DIE.h} rx={3} fill="#0d171c" stroke="rgba(79,210,220,0.4)" />
         <rect x={DIE.x} y={DIE.y} width={DIE.w} height={DIE.h} rx={3} fill="url(#die)" />
-        <text x={W / 2} y={BODY.y + 66} textAnchor="middle" className="font-display" fontWeight={900} fontSize={30} fill="#eeede6">
+        <text x={W / 2} y={BODY.y + 66} textAnchor="middle" className="font-display" fontWeight={900} fontSize={30} fill="#e8f1f2">
           HB-01
         </text>
-        <text x={W / 2} y={BODY.y + 84} textAnchor="middle" className="font-mono" fontSize={9} letterSpacing={2.5} fill="#9a998f">
-          VIT · IITM
+        <text x={W / 2} y={BODY.y + 84} textAnchor="middle" className="font-mono" fontSize={9} letterSpacing={2.5} fill="#8ea2a7">
+          VIT · ECE
         </text>
-        <text x={W / 2} y={BODY.y + BODY.h - 22} textAnchor="middle" className="font-mono" fontSize={9} letterSpacing={1.5} fill="rgba(154,153,143,0.8)">
+        <text x={W / 2} y={BODY.y + BODY.h - 22} textAnchor="middle" className="font-mono" fontSize={9} letterSpacing={1.5} fill="rgba(142,162,167,0.8)">
           2025 — PRESENT
         </text>
       </g>

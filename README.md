@@ -1,6 +1,6 @@
 # Harshvardhan Bhusari — portfolio
 
-Personal site of an electronics engineer (B.Tech ECE, VIT Vellore) and data science student (BS, IIT Madras) who also photographs. One page, two halves: the engineering bench and the darkroom.
+Personal site of an electronics engineer (B.Tech ECE, VIT Vellore) who also writes software and photographs. One page, two halves: the engineering bench and the darkroom.
 
 ## What's on the page
 

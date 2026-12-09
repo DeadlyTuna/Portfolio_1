@@ -19,7 +19,7 @@ export function scrollToTarget(target: string | number) {
 export function SmoothScroll() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1 });
+    const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.95, touchMultiplier: 1.2 });
     window.__lenis = lenis;
     let raf = 0;
     const loop = (t: number) => {

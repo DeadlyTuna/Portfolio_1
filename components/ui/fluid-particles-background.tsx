@@ -18,6 +18,8 @@ interface FluidParticlesBackgroundProps {
   trail?: string;
   /** Pull particles toward the pointer. */
   interactive?: boolean;
+  /** Hold the simulation (the canvas keeps its last frame). */
+  paused?: boolean;
   className?: string;
 }
 
@@ -120,9 +122,14 @@ export const FluidParticlesBackground = ({
   intensity = 1,
   fade = 0.12,
   interactive = true,
+  paused = false,
   className,
 }: FluidParticlesBackgroundProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const pausedRef = useRef(paused);
+  useEffect(() => {
+    pausedRef.current = paused;
+  }, [paused]);
   const { min: sizeMin, max: sizeMax } = particleSize;
 
   useEffect(() => {
@@ -235,7 +242,7 @@ export const FluidParticlesBackground = ({
     };
     const animate = () => {
       raf = requestAnimationFrame(animate);
-      if (visible && !document.hidden) step();
+      if (visible && !document.hidden && !pausedRef.current) step();
     };
 
     if (reduced) {

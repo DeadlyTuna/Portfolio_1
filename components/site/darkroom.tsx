@@ -29,12 +29,12 @@ export function Darkroom() {
   const p = photos[frame % photos.length];
 
   return (
-    <section id="darkroom" ref={ref} className="theme-dark relative h-[180vh] bg-[#0d0e0c]" data-cursor="exposure">
+    <section id="darkroom" ref={ref} className="theme-dark relative h-[180vh] bg-[#081116]" data-cursor="exposure">
       <div className="sticky top-0 h-screen overflow-hidden">
         {/* Safelight */}
         <motion.div
           style={{ opacity: glow }}
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_60%_at_50%_100%,rgba(255,106,77,0.16),transparent_70%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_60%_at_50%_100%,rgba(242,196,107,0.16),transparent_70%)]"
         />
         <InfiniteGallery
           images={photos.map((ph) => ({ src: ph.mid, alt: ph.caption }))}

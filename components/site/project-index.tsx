@@ -16,7 +16,7 @@ function Preview({ project }: { project: Project }) {
     );
   }
   return (
-    <div className="flex h-full w-full flex-col justify-between bg-[linear-gradient(140deg,#1a211c,#101411)] p-5 font-mono text-[11px] text-[var(--paper)]/80">
+    <div className="flex h-full w-full flex-col justify-between bg-[linear-gradient(140deg,#13232a,#0b161b)] p-5 font-mono text-[11px] text-[var(--paper)]/80">
       <div className="flex items-center gap-2 text-[var(--haze)]">
         <span className="size-2 rounded-full bg-[var(--signal)]" /> ~/DeadlyTuna/{project.repo.split("/").pop()}
       </div>

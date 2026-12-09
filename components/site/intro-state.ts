@@ -18,6 +18,20 @@ const subscribe = (l: () => void) => {
   return () => listeners.delete(l);
 };
 
+/** Runs `cb` once the page is revealed (straight away if it already is). Returns an unsubscribe. */
+export function whenRevealed(cb: () => void) {
+  if (revealed) {
+    cb();
+    return () => {};
+  }
+  const l = () => {
+    listeners.delete(l);
+    cb();
+  };
+  listeners.add(l);
+  return () => listeners.delete(l);
+}
+
 export function useRevealed() {
   return React.useSyncExternalStore(subscribe, () => revealed, () => false);
 }
