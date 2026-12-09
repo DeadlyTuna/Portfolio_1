@@ -6,7 +6,7 @@ Personal site of an electronics engineer (B.Tech ECE, VIT Vellore) who also writ
 
 | Section | What it does |
 | --- | --- |
-| Intro | A dot field that ripples open into the site. Plays once per visit; Esc skips it. |
+| Intro | A loader that tracks real loading, then a dot field that ripples open into the site. Plays on each load; Skip or Esc jumps straight in. |
 | Hero | Name over a particle field that swirls around the cursor. |
 | Spec sheet | Skills drawn as the pinout of a chip. Hover a pin. |
 | Selected work | Live sites in browser windows; hover a window to scroll its capture. |

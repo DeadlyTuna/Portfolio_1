@@ -208,17 +208,18 @@ html.chaos [data-chaos]:nth-child(2n) {
   position: absolute;
   inset-inline: 0;
   top: 50%;
-  height: 1px;
+  height: 2px;
+  margin-top: -1px;
   overflow: hidden;
-  background: rgba(232, 241, 242, 0.08);
+  background: rgba(232, 241, 242, 0.1);
 }
 .intro-scan::after {
   content: "";
   position: absolute;
   inset-block: 0;
   left: 0;
-  width: 22%;
-  background: linear-gradient(90deg, transparent, rgba(111, 225, 232, 0.9), transparent);
+  width: 26%;
+  background: linear-gradient(90deg, transparent, rgba(111, 225, 232, 1), transparent);
   box-shadow: 0 0 12px rgba(111, 225, 232, 0.6);
   animation: intro-scan 1.6s cubic-bezier(0.6, 0, 0.4, 1) infinite;
   will-change: transform;
@@ -227,6 +228,14 @@ html.chaos [data-chaos]:nth-child(2n) {
   from { transform: translateX(-100%); }
   to { transform: translateX(460%); }
 }
+/* Loader labels fade up with CSS, so they show from the first paint rather than after hydration. */
+.intro-rise {
+  animation: intro-rise 0.6s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+@keyframes intro-rise {
+  from { opacity: 0; transform: translateY(-6px); }
+}
+/* No intro for reduced motion: hidden before any JavaScript runs, so it never flashes. */
 @media (prefers-reduced-motion: reduce) {
-  .intro-scan::after { animation: none; }
+  .intro-overlay { display: none; }
 }

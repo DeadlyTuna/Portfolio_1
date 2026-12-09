@@ -19,10 +19,8 @@ const IntroVideo = dynamic(() => import("./intro-video"), { ssr: false });
 
 type Phase = "load" | "film" | "reveal" | "done";
 
-const SEEN = "hb-intro-seen";
 const FEATHER = 80;
 const MIN_LOAD_MS = 1100;
-const EASE = [0.65, 0, 0.35, 1] as const;
 
 /** What the counter waits on, in order, with its share of the 100. */
 const STEPS = [
@@ -33,12 +31,13 @@ const STEPS = [
 type StepKey = (typeof STEPS)[number]["key"];
 
 /**
- * Opening sequence, once per visit (sessionStorage), so clicking around doesn't replay it:
+ * Opening sequence, on every page load:
  * 1. a loader counts real progress while a scope trace settles from noise to a flat line,
  * 2. the trace collapses to a point and the dot-field clip fades up and plays,
  * 3. the last drop lands, the name lifts, and a glowing circle opens the page from that spot
  *    while the clip racks out of focus and the page racks in.
- * Skip button or Esc fades straight to the page; reduced motion skips it.
+ * Skip button or Esc fades straight to the page. Reduced motion never shows it (CSS hides it before
+ * any JavaScript runs, and the effect below removes it).
  */
 export function Preloader() {
   const [phase, setPhase] = React.useState<Phase>("load");
@@ -69,9 +68,6 @@ export function Preloader() {
   const finish = React.useCallback(() => {
     document.documentElement.style.overflow = "";
     window.__lenis?.start();
-    try {
-      sessionStorage.setItem(SEEN, "1");
-    } catch {}
     markRevealed();
     setPhase("done");
   }, []);
@@ -100,14 +96,10 @@ export function Preloader() {
     void animate(fade, 0, { duration: 0.5, ease: "easeOut" }).then(finish);
   }, [fade, finish]);
 
-  // Start: decide whether to play at all, lock scrolling, and track the steps that don't come from the clip.
+  // Start: lock scrolling and track the steps that don't come from the clip.
   React.useEffect(() => {
-    let seen = false;
-    try {
-      seen = sessionStorage.getItem(SEEN) === "1";
-    } catch {}
-    if (seen || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      // Both can only be read in the browser, after hydration.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // Only readable in the browser, after hydration.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       finish();
       return;
@@ -154,7 +146,7 @@ export function Preloader() {
   return (
     <>
       <motion.div
-        className="fixed inset-0 z-[90] overflow-hidden bg-[#091216]"
+        className="intro-overlay fixed inset-0 z-[90] overflow-hidden bg-[#091216]"
         style={{ WebkitMaskImage: mask, maskImage: mask, opacity: fade }}
         role="presentation"
       >
@@ -174,15 +166,12 @@ export function Preloader() {
               <div aria-hidden className="intro-scan" />
               <Trace progress={progress} />
 
-              <motion.div
-                initial={{ opacity: 0, y: -6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, ease: EASE }}
-                className="absolute left-6 top-6 font-mono text-[11px] uppercase tracking-[0.3em] text-[var(--paper)]/70 sm:left-10 sm:top-8"
+              <div
+                className="intro-rise absolute left-6 top-6 font-mono text-[11px] uppercase tracking-[0.3em] text-[var(--paper)]/70 sm:left-10 sm:top-8"
               >
                 Harshvardhan Bhusari
                 <div className="mt-1 hidden text-[var(--haze)]/70 sm:block">Engineer · Developer · Photographer</div>
-              </motion.div>
+              </div>
 
               <motion.div exit={{ opacity: 0, y: 16 }} transition={{ duration: 0.4 }}>
                 <div className="absolute bottom-8 left-6 font-mono text-[11px] uppercase tracking-[0.3em] text-[var(--haze)] sm:bottom-10 sm:left-10">
