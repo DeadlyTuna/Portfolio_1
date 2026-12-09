@@ -42,3 +42,6 @@ next-env.d.ts
 
 # local Claude Code config
 /.claude/
+
+# 21st CLI scratch copy (contains an API key in a URL)
+/scripts/block.json
