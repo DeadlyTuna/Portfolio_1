@@ -11,7 +11,7 @@ import {
 } from "framer-motion";
 import { markRevealed } from "./intro-state";
 
-import IntroVideo, { type Point } from "./intro-video";
+import IntroRipple, { type Point } from "./intro-ripple";
 
 type Phase = "load" | "film" | "reveal" | "done";
 
@@ -74,8 +74,8 @@ export function Preloader() {
     setPhase("done");
   }, []);
 
-  // Open the page from where the last drop landed (the video reports it on screen), wide enough to clear
-  // every corner. Called at the reveal moment, and if the video ends, stalls or fails: whichever comes
+  // Open the page from where the last drop landed (the intro reports it on screen), wide enough to clear
+  // every corner. Called at the reveal moment, and if the intro ends or fails: whichever comes
   // first wins, and a reveal already under way is never cut short.
   const reveal = React.useCallback((from?: Point) => {
     if (opening.current) return;
@@ -175,7 +175,9 @@ export function Preloader() {
           transition={{ duration: 0.9, ease: "easeOut" }}
           style={phase === "reveal" ? { scale: filmScale, filter: filmBlur } : undefined}
         >
-          <IntroVideo playing={phase !== "load"} onProgress={onProgress} onReady={onReady} onReveal={reveal} onEnd={reveal} />
+          <IntroRipple playing={phase !== "load"} onProgress={onProgress} onReady={onReady} onReveal={reveal} onEnd={reveal} />
+          {/* The clip's film grain, a still texture over the field. */}
+          <div aria-hidden className="film-grain" />
         </motion.div>
 
         <AnimatePresence>

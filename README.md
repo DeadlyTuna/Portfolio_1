@@ -6,7 +6,7 @@ Personal site of an electronics engineer (B.Tech ECE, VIT Vellore) who also writ
 
 | Section | What it does |
 | --- | --- |
-| Intro | A loader that tracks real loading, then a dot field that ripples open into the site. Plays on each load; Skip or Esc jumps straight in. The clip is a pre-recorded video (see below). |
+| Intro | A loader that tracks real loading, then a dot field that ripples open into the site. Plays on each load; Skip or Esc jumps straight in. The ripple is drawn live in WebGL shaders. |
 | Hero | Name over a particle field that swirls around the cursor. |
 | Spec sheet | Skills drawn as the pinout of a chip. Hover a pin. |
 | Selected work | Live sites in browser windows; hover a window to scroll its capture. |
@@ -36,7 +36,6 @@ npm install
 npm run dev      # http://localhost:3000
 npm run build    # production build
 npm run lint
-npm run render:intro   # re-record public/intro/*.mp4 from the Remotion composition in video/
 ```
 
 ## Editing content
